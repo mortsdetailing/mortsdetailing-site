@@ -66,6 +66,11 @@ h3.sub{margin-top:40px}
 footer{background:var(--deep);color:#aebcea;text-align:center;padding:26px 20px;font-size:14px}
 a:focus-visible,.btn:focus-visible{outline:3px solid var(--soft);outline-offset:3px}
 .colh{font-weight:800;font-size:38px;margin:0 0 14px}
+video.intro{display:block;margin:0 auto;width:100%;max-width:380px;border-radius:14px;background:#000;box-shadow:0 10px 30px rgba(11,31,79,.25)}
+.hours{border-collapse:collapse;width:100%;max-width:360px;font-size:17px}
+.hours th{text-align:left;font-weight:600;padding:6px 16px 6px 0}
+.hours td{padding:6px 0;color:#dbe4fb}
+.hours tr{border-bottom:1px solid rgba(127,156,240,.3)}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 @media(max-width:760px){.grid3{grid-template-columns:1fr}}
 .pkg{background:#fff;border:2px solid #d5def5;border-radius:14px;padding:22px;margin-bottom:18px}
@@ -137,6 +142,18 @@ details li ul{margin-top:4px}
 </div>
 </div>
 
+<section id="watch" class="alt">
+<div class="wrap" style="text-align:center">
+<div class="label">See the work</div>
+<h2>Meet MortsDetailing</h2>
+<div class="rule" style="margin-left:auto;margin-right:auto"></div>
+<video class="intro" controls playsinline preload="metadata" poster="intro-poster.jpg">
+<source src="intro.mp4" type="video/mp4">
+Your browser does not support video playback.
+</video>
+</div>
+</section>
+
 <section id="services">
 <div class="wrap">
 <div class="label">What we do</div>
@@ -194,11 +211,22 @@ details li ul{margin-top:4px}
 <div class="cbox">
 <div>
 <a class="big" href="tel:+13852230877">(385) 223-0877</a>
-<p style="font-size:18px;margin:10px 0 0">2898 West 880 North<br>Provo, Utah</p>
-<p style="margin-top:20px"><a class="btn ghost" href="tel:+13852230877">Call Now</a></p>
+<p style="font-size:18px;margin:10px 0 0"><b>Better yet, see us in person!</b><br>We love our customers, so feel free to visit during normal business hours.</p>
+<p style="font-size:18px;margin:14px 0 0">MortsDetailing<br>2898 West 880 North<br>Provo, Utah</p>
+<p style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn ghost" href="tel:+13852230877">Call Now</a><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=2898+West+880+North+Provo+Utah" rel="noopener">Get Directions</a></p>
 </div>
 <div>
-<p style="font-size:18px;margin-top:0">Follow along for transformations, tips and updates.</p>
+<h3 class="cond" style="font-weight:800;font-size:30px;margin:0 0 10px">Hours</h3>
+<table class="hours">
+<tr><th scope="row">Monday</th><td>8:00 am – 5:00 pm</td></tr>
+<tr><th scope="row">Tuesday</th><td>8:00 am – 5:00 pm</td></tr>
+<tr><th scope="row">Wednesday</th><td>8:00 am – 5:00 pm</td></tr>
+<tr><th scope="row">Thursday</th><td>8:00 am – 5:00 pm</td></tr>
+<tr><th scope="row">Friday</th><td>8:00 am – 5:00 pm</td></tr>
+<tr><th scope="row">Saturday</th><td>9:00 am – 5:00 pm</td></tr>
+<tr><th scope="row">Sunday</th><td>Closed</td></tr>
+</table>
+<p style="font-size:18px;margin:22px 0 0">Follow along for transformations, tips and updates.</p>
 <div class="social">
 <a href="https://www.facebook.com/MortsDetailing" rel="noopener">Facebook</a>
 <a href="https://www.instagram.com/mortsdetailing" rel="noopener">Instagram</a>
