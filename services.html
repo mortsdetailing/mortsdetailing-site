@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Services | MortsDetailing</title>
+<meta name="description" content="MortsDetailing offers expert interior and exterior auto detailing in Provo, Utah. Revitalize your ride.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1f4f;--deep:#07163a;--royal:#4169e1;--soft:#7f9cf0;--ice:#eef2fb;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:var(--navy);background:var(--white);line-height:1.6}
+h1,h2,h3,.cond{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:10;background:var(--deep);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand svg{width:48px;height:48px}
+.brand span{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:.06em}
+.brand em{font-style:normal;color:var(--soft)}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase;padding:10px 0}
+nav a:hover{color:var(--soft)}
+.btn{display:inline-block;background:var(--royal);color:#fff;text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;letter-spacing:.1em;text-transform:uppercase;padding:14px 30px;border-radius:6px;border:2px solid var(--royal)}
+.btn:hover{background:#2f55c9;border-color:#2f55c9}
+.btn.ghost{background:transparent;border-color:#fff}
+.btn.ghost:hover{background:#fff;color:var(--navy)}
+.hero{background:radial-gradient(ellipse at 70% 20%,#1c3a9a 0%,var(--navy) 45%,var(--deep) 100%);color:#fff;text-align:center;padding:90px 0 100px}
+.hero svg{width:200px;height:200px}
+.hero h1{font-weight:800;font-size:clamp(46px,9vw,92px);letter-spacing:.04em;margin-top:18px}
+.hero p{font-size:20px;max-width:560px;margin:14px auto 30px;color:#dbe4fb}
+.hero .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+section{padding:80px 0}
+.label{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.4em;color:var(--royal);text-transform:uppercase;font-size:18px}
+h2{font-weight:800;font-size:clamp(36px,6vw,54px);margin:6px 0 14px}
+.rule{width:64px;height:4px;background:var(--royal);border-radius:2px;margin-bottom:30px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{background:var(--white);border:2px solid #d5def5;border-radius:14px;padding:28px}
+.card h3{font-weight:800;font-size:34px;margin-bottom:6px}
+.tier{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-top:1px solid #d5def5}
+.tier:first-of-type{border-top:0}
+.tier b{font-family:'Barlow Condensed',sans-serif;font-size:24px;letter-spacing:.06em;text-transform:uppercase}
+.tier small{display:block;color:#3d4a73;font-size:15px;line-height:1.4;margin-top:2px}
+.price{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:38px;color:var(--royal)}
+.alt{background:var(--ice)}
+.story{max-width:760px;font-size:18px}
+.story h3,h3.sub{font-weight:800;font-size:30px;margin:26px 0 8px}
+h3.sub{margin-top:40px}
+.story p{margin:0 0 14px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.fact{text-align:left!important}
+.fact{background:var(--navy);color:#fff;border-radius:12px;padding:20px;text-align:center}
+.fact b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:28px;margin-bottom:6px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.fact span{color:#c6d3f7;font-size:15px}
+.contact{background:var(--navy);color:#fff}
+.contact .label{color:var(--soft)}
+.contact .rule{background:var(--soft)}
+.cbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.cbox a.big{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:44px;text-decoration:none;letter-spacing:.04em}
+.social{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+.social a{display:inline-flex;width:48px;height:48px;border-radius:50%;transition:transform .15s}
+.social a:hover{transform:translateY(-3px) scale(1.06)}
+.social svg{width:48px;height:48px;display:block}
+footer{background:var(--deep);color:#aebcea;text-align:center;padding:26px 20px;font-size:14px}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--soft);outline-offset:3px}
+.colh{font-weight:800;font-size:38px;margin:0 0 14px}
+video.intro{display:block;margin:0 auto;width:100%;max-width:380px;border-radius:14px;background:#000;box-shadow:0 10px 30px rgba(11,31,79,.25)}
+.hours{border-collapse:collapse;width:100%;max-width:360px;font-size:17px}
+.hours th{text-align:left;font-weight:600;padding:6px 16px 6px 0}
+.hours td{padding:6px 0;color:#dbe4fb}
+.hours tr{border-bottom:1px solid rgba(127,156,240,.3)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.pkg{background:#fff;border:2px solid #d5def5;border-radius:14px;padding:22px;margin-bottom:18px}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px}
+.phead b{line-height:1.1;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;letter-spacing:.05em;text-transform:uppercase}
+.dur{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;letter-spacing:.12em;color:#3d4a73;text-transform:uppercase}
+.pdesc{margin:10px 0 12px;font-size:16px}
+details summary{cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;letter-spacing:.1em;text-transform:uppercase;color:var(--royal);padding:6px 0}
+details ul{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.5}
+details li{margin-bottom:6px}
+details li ul{margin-top:4px}
+.pnote{font-size:14px;color:#3d4a73;margin:12px 0 0}
+.brand img{height:62px;width:auto;display:block}
+.herologo{display:block;margin:0 auto;width:min(460px,82%);height:auto}
+.navcta{background:var(--royal);padding:10px 18px!important;border-radius:6px}
+.navcta:hover{background:#2f55c9;color:#fff!important}
+.map{margin-top:34px}
+.map iframe{display:block;width:100%;height:360px;border:0;border-radius:14px}
+footer .wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.fnav{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.fnav a{text-decoration:none;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+.fnav a:hover{color:#fff}
+footer p{margin:0}
+.pr{display:flex;align-items:center;gap:14px}
+.bookbtn{display:inline-block;background:var(--royal);color:#fff;text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;letter-spacing:.1em;text-transform:uppercase;padding:8px 18px;border-radius:6px;white-space:nowrap}
+.bookbtn:hover{background:#2f55c9}
+@media(max-width:760px){.grid2,.cbox,.facts{grid-template-columns:minmax(0,1fr)}section{padding:56px 0}nav{gap:16px}.hero{padding:60px 0 70px}}
+
+body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{color:var(--soft)}.navcta.on{color:#fff}main{min-height:60vh}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap">
+<a class="brand" href="index.html" aria-label="MortsDetailing home"><img src="logo.png" alt="MortsDetailing" width="90" height="62"></a>
+<nav aria-label="Main">
+<a href="index.html">Home</a>
+<a class="on" href="services.html" aria-current="page">Services</a>
+<a href="mobile.html">Mobile</a>
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+<a class="navcta" href="subscribe.html">Subscribe</a>
+</nav>
+</div>
+</header>
+
+<main id="top">
+<section id="services">
+<div class="wrap">
+<div class="label">What we do</div>
+<h2>Services</h2>
+<div class="rule"></div>
+<div class="grid2">
+<div><h3 class="colh">Interior</h3><div class="pkg"><div class="phead"><div><b>Standard</b><span class="dur">1 hr</span></div><div class="pr"><div class="price">$125</div><a class="bookbtn" href="mailto:dave@mortsdetailing.com?subject=Booking%20request%3A%20Interior%20-%20Standard&amp;body=Hi%2C%20I%27d%20like%20to%20book%20the%20Interior%20-%20Standard%20package.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0AVehicle%20%28year/make/model%29%3A%0D%0APreferred%20date%20and%20time%3A%0D%0A" aria-label="Book Interior - Standard">Book</a></div></div><p class="pdesc">Our Standard Interior package is your perfect solution for a rapid and effective refresh. Designed to maintain the cleanliness of regularly used vehicles, this service focuses on high-traffic areas to quickly restore a neat and welcoming cabin.</p><details><summary>What's included</summary><ul><li><b>Thorough Vacuuming:</b> Comprehensive vacuum of all interior floors, upholstery, trunk, and cargo areas. Includes removal of small trash items.</li><li><b>Surface Wipe Down:</b> Detailed wipe-down and cleaning of all accessible interior surfaces, including the dashboard, console, door panels, and vinyl/plastic components.</li><li><b>Door Jamb Cleaning:</b> Cleaning and wiping of all door and trunk jambs.</li><li><b>Glass &amp; Mirrors:</b> Interior windows and mirrors cleaned streak-free.</li><li><b>Floor Mat Refresh:</b> Cleaning and rinsing of floor mats.</li></ul><p class="pnote"><b>Please note:</b> Excessive pet hair or heavy soiling require specialized cleaning, and extended time will incur an extra charge.</p></details></div><div class="pkg"><div class="phead"><div><b>Premium</b><span class="dur">2 hrs</span></div><div class="pr"><div class="price">$250</div><a class="bookbtn" href="mailto:dave@mortsdetailing.com?subject=Booking%20request%3A%20Interior%20-%20Premium&amp;body=Hi%2C%20I%27d%20like%20to%20book%20the%20Interior%20-%20Premium%20package.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0AVehicle%20%28year/make/model%29%3A%0D%0APreferred%20date%20and%20time%3A%0D%0A" aria-label="Book Interior - Premium">Book</a></div></div><p class="pdesc">Our Premium Interior detail is designed for vehicles needing a deeper revitalization. This service goes beyond standard cleaning, integrating advanced techniques like light stain treatment, specialized material conditioning, and meticulous attention to every crevice to restore your cabin to a near-new condition.</p><details><summary>What's included</summary><ul><li><b>Comprehensive Vacuum &amp; Crevice Cleaning:</b> Detailed vacuuming of all floors, upholstery, trunk, and cargo areas. Includes an air blowout to remove dust and debris from vents, cup holders, consoles, and all cracks and crevices. Includes removal of small trash items.</li><li><b>Deep Surface Cleaning &amp; Protection:</b> Thorough cleaning of all hard interior surfaces (dash, console, vents, and door panels). All plastics and vinyl receive a non-greasy, UV-protective dressing. Includes cleaning of sun visors and vanity mirrors.</li><li><b>Material Conditioning</b><ul><li><b>Leather:</b> All leather seats and trims are cleaned and conditioned with a non-greasy, pH-balanced formula for protection and a natural look.</li><li><b>Fabric:</b> Light shampooing and spot treatment are performed on all cloth seats and fabric floor mats to address minor stains and refresh upholstery.</li></ul></li><li><b>Floor Mats:</b> Rubber mats are deep cleaned; fabric mats are cleaned and spot-treated.</li><li><b>Glass &amp; Mirrors:</b> Interior windows and mirrors cleaned streak-free.</li><li><b>Jambs &amp; Compartments:</b> Cleaning of all door and trunk jambs, along with major interior compartments (glove box, center console, etc., if emptied).</li></ul><p class="pnote"><b>Please note:</b> Excessive pet hair or heavy soiling require specialized cleaning, and extended time will incur an extra charge.</p></details></div><div class="pkg"><div class="phead"><div><b>Executive</b><span class="dur">4 hrs</span></div><div class="pr"><div class="price">$495</div><a class="bookbtn" href="mailto:dave@mortsdetailing.com?subject=Booking%20request%3A%20Interior%20-%20Executive&amp;body=Hi%2C%20I%27d%20like%20to%20book%20the%20Interior%20-%20Executive%20package.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0AVehicle%20%28year/make/model%29%3A%0D%0APreferred%20date%20and%20time%3A%0D%0A" aria-label="Book Interior - Executive">Book</a></div></div><p class="pdesc">Our Executive Interior detail is the ultimate restoration service, designed to address deep-seated dirt, odors, and heavily soiled interiors. This package utilizes advanced techniques, including full steam sanitization and hot water extraction, to renew all surfaces and provide a healthy, fully protected cabin experience.</p><details><summary>What's included</summary><ul><li><b>Deep Contaminant Removal &amp; Sanitization</b><ul><li><b>Full Steam Cleaning:</b> All panels, vents, and interior surfaces are steam-cleaned and disinfected to kill bacteria and eliminate embedded odors.</li><li><b>Thorough Vacuum &amp; Air Purge:</b> Comprehensive vacuuming of all areas, including the trunk and cargo space, paired with an air blowout to clear every crack and crevice. Includes removal of small trash items.</li><li><b>Odor Neutralization:</b> Application of an Odor Neutralizing Treatment and light scent (optional) to ensure a fresh cabin environment.</li></ul></li><li><b>Full Upholstery Restoration</b><ul><li><b>Hot Water Extraction:</b> Full steam cleaning and hot water extraction (shampoo treatment) of all carpets, floor mats, and fabric seats to remove deep stains and embedded dirt.</li><li><b>Headliner &amp; Fabric:</b> Spot treatment for stains on the headliner and all fabric surfaces.</li></ul></li><li><b>Premium Leather &amp; Surface Care</b><ul><li><b>Leather:</b> pH-balanced cleaning and deep conditioning of all leather seats and trim, followed by a dedicated protective layer.</li><li><b>Hard Surfaces:</b> Detailed cleaning and thorough wipe-down of all interior surfaces, finished with a premium UV protectant applied to all panels and plastic trim. Includes cleaning of sun visors and vanity mirrors.</li></ul></li><li><b>Final Touches</b><ul><li>Door and trunk jambs &amp; sills are cleaned.</li><li>Interior windows and mirrors cleaned streak-free.</li></ul></li></ul><p class="pnote"><b>Please note:</b> Excessive pet hair or heavy soiling require specialized cleaning, and extended time will incur an extra charge.</p></details></div></div>
+<div><h3 class="colh">Exterior</h3><div class="pkg"><div class="phead"><div><b>Standard</b><span class="dur">1 hr</span></div><div class="pr"><div class="price">$125</div><a class="bookbtn" href="mailto:dave@mortsdetailing.com?subject=Booking%20request%3A%20Exterior%20-%20Standard&amp;body=Hi%2C%20I%27d%20like%20to%20book%20the%20Exterior%20-%20Standard%20package.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0AVehicle%20%28year/make/model%29%3A%0D%0APreferred%20date%20and%20time%3A%0D%0A" aria-label="Book Exterior - Standard">Book</a></div></div><p class="pdesc">Our Standard Exterior package provides a meticulous, safe wash combined with basic surface protection. It is the ideal service for maintaining your vehicle&#x27;s appearance between full details, ensuring a brilliant, clean finish that protects against daily road grime.</p><details><summary>What's included</summary><ul><li><b>Premium Hand Wash:</b> Safe, two-bucket hand wash utilizing a thick foam bath and grit guards to ensure a swirl-free, spot-free clean. Includes cleaning the gas cap area.</li><li><b>Contaminant Removal:</b> Removal of surface-level dirt, grime, and environmental contamination (like light bug splatters).</li><li><b>Wheels &amp; Tires Service:</b> Thorough cleaning and degreasing of rims, wheels, fender liners, tires, and wheel wells.</li><li><b>Tire Dressing:</b> Application of a premium, non-sling, semi-matte water-based dressing for a deep shine.</li><li><b>Paint Protection:</b> Application of a high-quality Premium Spray Wax for enhanced gloss and immediate shine.</li><li><b>Drying:</b> Combination of blow-dry and plush microfiber towel dry to ensure a streak-free, spot-free finish.</li><li><b>Exterior Glass:</b> Outside windows and mirrors cleaned streak-free.</li></ul></details></div><div class="pkg"><div class="phead"><div><b>Premium</b><span class="dur">1 hr 30 mins</span></div><div class="pr"><div class="price">$185</div><a class="bookbtn" href="mailto:dave@mortsdetailing.com?subject=Booking%20request%3A%20Exterior%20-%20Premium&amp;body=Hi%2C%20I%27d%20like%20to%20book%20the%20Exterior%20-%20Premium%20package.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0AVehicle%20%28year/make/model%29%3A%0D%0APreferred%20date%20and%20time%3A%0D%0A" aria-label="Book Exterior - Premium">Book</a></div></div><p class="pdesc">Our Premium Exterior detail is designed for the client who wants deep surface decontamination and enhanced, long-lasting protection. By utilizing mechanical decontamination and a dedicated ceramic spray sealant, this service leaves your paint feeling incredibly smooth, deeply reflective, and protected for months.</p><details><summary>What's included</summary><ul><li><b>Two-Stage Decontamination Wash</b><ul><li><b>Presoak:</b> Application of a foaming presoak to safely break down heavy road grime, bugs, and bird droppings.</li><li><b>Premium Hand Wash:</b> Safe, two-bucket hand wash with grit guards to thoroughly cleanse all exterior surfaces (paint, glass, and trim). Includes cleaning the gas cap area.</li></ul></li><li><b>Paint Smoothing &amp; Preparation:</b> Clay Towel Decontamination to gently remove embedded surface contaminants (brake dust, rail dust, and industrial fallout), leaving the paint smooth as glass.</li><li><b>Long-Term Protection:</b> Application of a durable Ceramic Spray Sealant to all exterior painted surfaces, providing months of lasting gloss, superior hydrophobic properties, and UV protection.</li><li><b>Wheels, Tires, &amp; Trim</b><ul><li>Deep cleaning and degreasing of rims, tires, wheel wells, and fender liners.</li><li>Application of a non-sling, water-based tire dressing.</li><li>Exterior plastics and trims are dressed and protected to prevent fading.</li></ul></li><li><b>Exhaust Tip Polishing:</b> Exterior metal and exhaust tips cleaned and polished.</li><li><b>Drying &amp; Glass:</b> Combination blow-dry and plush microfiber towel dry for a spot-free, swirl-free finish. Exterior windows are cleaned and clarified.</li></ul></details></div><div class="pkg"><div class="phead"><div><b>Executive</b><span class="dur">3 hrs</span></div><div class="pr"><div class="price">$375</div><a class="bookbtn" href="mailto:dave@mortsdetailing.com?subject=Booking%20request%3A%20Exterior%20-%20Executive&amp;body=Hi%2C%20I%27d%20like%20to%20book%20the%20Exterior%20-%20Executive%20package.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0AVehicle%20%28year/make/model%29%3A%0D%0APreferred%20date%20and%20time%3A%0D%0A" aria-label="Book Exterior - Executive">Book</a></div></div><p class="pdesc">Our Executive Exterior detail is the gold standard for long-term surface preservation and deep restoration. This comprehensive package includes multi-stage decontamination, complete engine bay detailing, and the application of a durable 1-Year Ceramic Coating to achieve unparalleled gloss, hydrophobics, and protection across all surfaces.</p><details><summary>What's included</summary><ul><li><b>Comprehensive Decontamination (2-Stage)</b><ul><li><b>Chemical Decontamination:</b> Application of an Iron &amp; Fallout Remover to safely dissolve embedded ferrous particles and environmental pollutants.</li><li><b>Mechanical Decontamination:</b> Full clay treatment to smooth paint texture and remove remaining bonded contaminants.</li></ul></li><li><b>Premium Multi-Stage Wash:</b> Triple foam bath and safe two-bucket hand wash with grit guards for a swirl-free clean. Includes cleaning the gas cap area and door jambs/sills.</li><li><b>Engine Bay Detail:</b> Complete cleaning, degreasing, and dressing of the engine bay plastics and components with a premium, non-greasy protectant.</li><li><b>Ultimate Paint &amp; Glass Protection:</b> Application of a dedicated, durable 1-Year Ceramic Coating to all painted surfaces, exterior glass, and exterior plastic lighting lenses (headlights/taillights) for superior gloss, UV defense, and scratch resistance.</li><li><b>Wheels, Tires, &amp; Trim</b><ul><li>Deep cleaning of rims, tires, and wheel wells.</li><li>Application of a non-sling, semi-matte tire dressing.</li><li>Exterior black trim is restored and treated with a long-lasting UV protectant.</li><li><b>Exhaust Tip Polishing:</b> Exterior metal and exhaust tips cleaned and polished.</li></ul></li><li><b>Drying &amp; Glass:</b> Combination blow-dry and plush microfiber towel dry for a spot-free finish.</li></ul></details></div></div>
+</div>
+<h3 class="colh" style="margin-top:34px">Protection &amp; Correction</h3>
+<div class="grid3">
+<div class="pkg"><div class="phead"><div><b>Ceramic Coating Consumer</b><span class="dur">8 hrs</span></div><div class="pr"><div class="price">$1,495</div><a class="bookbtn" href="mailto:dave@mortsdetailing.com?subject=Booking%20request%3A%20Protection%20-%20Ceramic%20Coating%20Consumer&amp;body=Hi%2C%20I%27d%20like%20to%20book%20the%20Protection%20-%20Ceramic%20Coating%20Consumer%20package.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0AVehicle%20%28year/make/model%29%3A%0D%0APreferred%20date%20and%20time%3A%0D%0A" aria-label="Book Protection - Ceramic Coating Consumer">Book</a></div></div></div>
+<div class="pkg"><div class="phead"><div><b>Ceramic Coating Professional</b><span class="dur">8 hrs</span></div><div class="pr"><div class="price">$1,895</div><a class="bookbtn" href="mailto:dave@mortsdetailing.com?subject=Booking%20request%3A%20Protection%20-%20Ceramic%20Coating%20Professional&amp;body=Hi%2C%20I%27d%20like%20to%20book%20the%20Protection%20-%20Ceramic%20Coating%20Professional%20package.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0AVehicle%20%28year/make/model%29%3A%0D%0APreferred%20date%20and%20time%3A%0D%0A" aria-label="Book Protection - Ceramic Coating Professional">Book</a></div></div></div>
+<div class="pkg"><div class="phead"><div><b>Paint Correction</b><span class="dur">1 hr</span></div><div class="pr"><div class="price">$695</div><a class="bookbtn" href="mailto:dave@mortsdetailing.com?subject=Booking%20request%3A%20Protection%20-%20Paint%20Correction&amp;body=Hi%2C%20I%27d%20like%20to%20book%20the%20Protection%20-%20Paint%20Correction%20package.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0AVehicle%20%28year/make/model%29%3A%0D%0APreferred%20date%20and%20time%3A%0D%0A" aria-label="Book Protection - Paint Correction">Book</a></div></div></div>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<div class="social" style="justify-content:center;margin-top:0">
+<a href="https://www.facebook.com/MortsDetailing" rel="noopener" aria-label="MortsDetailing on Facebook" title="Facebook"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#1877F2"/><path fill="#fff" d="M26.6 38V26.2h4l.6-4.6h-4.6v-2.9c0-1.3.4-2.2 2.3-2.2h2.4v-4.1c-.4-.1-1.9-.2-3.5-.2-3.5 0-5.9 2.1-5.9 6v3.4h-4v4.6h4V38z"/></svg></a>
+<a href="https://www.instagram.com/MortsDetailing" rel="noopener" aria-label="MortsDetailing on Instagram" title="Instagram"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ig2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset="0.25" stop-color="#fa7e1e"/><stop offset="0.5" stop-color="#d62976"/><stop offset="0.75" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><circle cx="24" cy="24" r="24" fill="url(#ig2)"/><rect x="13" y="13" width="22" height="22" rx="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="24" cy="24" r="5.3" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="30.4" cy="17.6" r="1.6" fill="#fff"/></svg></a>
+<a href="https://www.youtube.com/@MortsDetailing" rel="noopener" aria-label="MortsDetailing on YouTube" title="YouTube"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="9" width="44" height="30" rx="9" fill="#FF0000"/><path fill="#fff" d="M19.5 17.5v13l11.5-6.5z"/></svg></a>
+</div>
+<nav class="fnav" aria-label="Footer">
+<a href="index.html">Home</a>
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+</nav>
+<p>Copyright &copy; 2026 mortsdetailing - All Rights Reserved.</p>
+</div>
+</footer>
+</body>
+</html>
