@@ -1,0 +1,24 @@
+{
+  "routes": [
+    {
+      "route": "/services",
+      "rewrite": "/services.html"
+    },
+    {
+      "route": "/mobile",
+      "rewrite": "/mobile.html"
+    },
+    {
+      "route": "/about",
+      "rewrite": "/about.html"
+    },
+    {
+      "route": "/contact",
+      "rewrite": "/contact.html"
+    },
+    {
+      "route": "/subscribe",
+      "rewrite": "/subscribe.html"
+    }
+  ]
+}
