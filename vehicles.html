@@ -172,6 +172,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <div id="histwrap" style="display:none">
 <h3 id="hist">Service history</h3><button class="link" type="button" id="showall" style="margin:0 0 10px">Hide services</button>
 <div id="bks"></div>
+<p class="hint" style="font-size:14px;color:#44506f">Cancel free up to 24 hours before your service. Within 24 hours, a $50 cancellation fee applies.</p>
 </div>
 <p style="margin-top:28px"><a class="btn" href="/book">Book a service</a></p>
 <button class="link" type="button" id="out">Sign out</button>
@@ -251,6 +252,13 @@ function show(d){
     c.appendChild(el('b',x.PackageName));
     c.appendChild(el('div',x.PreferredDate?fmt(x.PreferredDate)+(x.PreferredTime?' at '+x.PreferredTime:''):'Date to be confirmed'));
     c.appendChild(el('div','Status: '+x.Status));
+    if(title==='Upcoming'){var cb=el('button','Cancel booking','link rm');cb.type='button';cb.addEventListener('click',function(){
+     if(!confirm('Cancel this booking? Cancellations are free up to 24 hours before your service.'))return;cb.disabled=true;
+     function go(fee){post('/api/booking-cancel',{bookingId:x.BookingId,acceptFee:fee}).then(function(r){
+      if(r.ok){reload();return}
+      if(r.j&&r.j.needsFee&&!fee){if(confirm(r.j.error+' Cancel anyway?'))go(true);else cb.disabled=false;return}
+      cb.disabled=false;alert((r.j&&r.j.error)||'Could not cancel.')})}
+     go(false)});c.appendChild(cb)}
     b.appendChild(c)});
   }
   group('Upcoming',up);group('Past services',past);
