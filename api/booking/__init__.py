@@ -12,12 +12,12 @@ import logging
 import os
 import re
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import azure.functions as func
 import pymssql
 
-from shared import mail
+from shared import mail, schedule
 
 PACKAGES = {
     "Interior - Standard", "Interior - Premium", "Interior - Executive",
@@ -89,7 +89,6 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     is_mobile = bool(data.get("isMobile")) or package.startswith("Mobile")
     address = _clean(data.get("address"), 300)
     notes = _clean(data.get("notes"), 1000)
-    time_pref = _clean(data.get("preferredTime"), 50)
 
     errors = {}
     if len(name) < 2:
@@ -116,12 +115,11 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     if is_mobile and len(address) < 8:
         errors["address"] = "Please enter the address for mobile service."
 
-    pref_date = None
-    if data.get("preferredDate"):
-        try:
-            pref_date = datetime.strptime(str(data["preferredDate"]), "%Y-%m-%d").date()
-        except ValueError:
-            errors["preferredDate"] = "Please choose a valid date."
+    start = None
+    try:
+        start = datetime.strptime(f"{data.get('slotDate')} {data.get('slotTime')}", "%Y-%m-%d %H:%M")
+    except ValueError:
+        errors["slot"] = "Please choose a date and an available time."
     if errors:
         return _json(400, {"error": "Please fix the highlighted fields.", "fields": errors})
 
@@ -129,6 +127,10 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         veh = decode_vin(vin)
     else:  # no VIN: use exactly what the customer typed
         veh = {"year": int(v_year), "make": v_make, "model": v_model}
+
+    end = start + timedelta(minutes=schedule.DURATION[package])
+    block_end = end + timedelta(minutes=schedule.buffer_for(package))
+    pref_date, time_pref = start.date(), schedule.label(start)
 
     try:
         conn = pymssql.connect(
@@ -138,27 +140,34 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         )
         try:
             cur = conn.cursor()
+            if start not in schedule.free_slots(package, start.date(), schedule.load_busy(cur, start.date())):
+                return _json(409, {"error": "Sorry, that time is no longer available. Please pick another.",
+                                   "fields": {"slot": "That time was just taken."}, "refresh": True})
             cur.execute(
                 "EXEC dbo.usp_CreateBooking "
                 "@FullName=%s, @Email=%s, @Phone=%s, @Vin=%s, @ModelYear=%s, @Make=%s, @Model=%s, "
                 "@Trim=%s, @BodyClass=%s, @Engine=%s, @VinDecodeJson=%s, "
                 "@HasCarbonCeramicBrakes=%s, @HasMatteOrSatinPaint=%s, @HasPpfOrWrap=%s, "
                 "@HasExistingCeramic=%s, @PackageName=%s, @IsMobile=%s, @ServiceAddress=%s, "
-                "@PreferredDate=%s, @PreferredTime=%s, @Notes=%s",
+                "@PreferredDate=%s, @PreferredTime=%s, @Notes=%s, @StartAt=%s, @EndAt=%s, @BlockEnd=%s",
                 (
                     name, email, phone or None,
                     vin or None, veh.get("year"), veh.get("make"), veh.get("model"), veh.get("trim"),
                     veh.get("body"), veh.get("engine"), veh.get("raw"),
                     int(bool(data.get("carbonCeramic"))), int(bool(data.get("matteOrSatin"))),
                     int(bool(data.get("ppfOrWrap"))), int(bool(data.get("existingCeramic"))),
-                    package, int(is_mobile), address or None, pref_date, time_pref or None, notes or None,
+                    package, int(is_mobile), address or None, pref_date, time_pref, notes or None,
+                    start, end, block_end,
                 ),
             )
             row = cur.fetchone()
             conn.commit()
         finally:
             conn.close()
-    except Exception:
+    except Exception as exc:
+        if "SLOT_TAKEN" in str(exc):
+            return _json(409, {"error": "Sorry, that time was just taken. Please pick another.",
+                               "fields": {"slot": "That time was just taken."}, "refresh": True})
         logging.exception("Booking save failed")
         return _json(500, {"error": "We couldn't save your request. Please call (385) 223-0877."})
 
@@ -175,7 +184,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                 f"Vehicle: {vehicle or 'not decoded'}" + (f" ({veh.get('trim')})" if veh.get("trim") else ""),
                 f"VIN: {vin or 'not given'}", f"Engine: {veh.get('engine') or '-'}",
                 f"Equipment: {', '.join(flags) or 'none checked'}",
-                f"Preferred: {pref_date or '-'} {time_pref}", f"Mobile address: {address or '-'}",
+                f"Appointment: {start:%A %B %d, %Y} at {time_pref} (ends {schedule.label(end)})", f"Mobile address: {address or '-'}",
                 f"Notes: {notes or '-'}", f"Booking id: {row[0] if row else '?'}"]))
     except Exception:
         logging.exception("alert email failed")

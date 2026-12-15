@@ -105,6 +105,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 
 .bk{max-width:720px}
 .bk label{display:block;font-weight:700;margin:18px 0 6px;font-size:15px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:20px}.slots .none{color:#5a6a95;font-size:.95rem}.slots button{font:inherit;font-weight:600;padding:9px 14px;border:1px solid #b9c4e4;border-radius:6px;background:#fff;color:#0b1f4f;cursor:pointer}.slots button[aria-pressed=true]{background:#0b1f4f;color:#fff;border-color:#0b1f4f}
 .bk input[type=text],.bk input[type=email],.bk input[type=tel],.bk input[type=date],.bk select,.bk textarea{width:100%;font:inherit;padding:12px;border:1px solid #b9c4e4;border-radius:6px;background:#fff;color:#0b1f4f}
 .bk textarea{min-height:90px}
 .bk .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -195,10 +196,12 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <label for="email">Email</label>
 <input type="email" id="email" name="email" autocomplete="email" required><div class="err" data-for="email"></div>
 
-<div class="row">
-<div><label for="preferredDate">Preferred date</label><input type="date" id="preferredDate" name="preferredDate"><div class="err" data-for="preferredDate"></div></div>
-<div><label for="preferredTime">Preferred time</label><input type="text" id="preferredTime" name="preferredTime" maxlength="50" placeholder="Morning, 2 pm, flexible..."></div>
-</div>
+<label for="slotDate">Appointment date</label>
+<input type="date" id="slotDate" name="slotDate" required>
+<div class="hint">Open Monday-Friday 8 am - 5 pm and Saturday 9 am - 5 pm. Times shown are open for the package you chose.</div>
+<div id="slots" class="slots" role="group" aria-label="Available times"></div>
+<input type="hidden" id="slotTime" name="slotTime">
+<div class="err" data-for="slot"></div>
 
 <div id="addrwrap" style="display:none">
 <label for="address">Address for mobile service</label>
@@ -238,8 +241,37 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 var f=document.getElementById('bf'),msg=document.getElementById('msg'),btn=document.getElementById('sendbtn');
 var pk=document.getElementById('package'),aw=document.getElementById('addrwrap');
 var q=new URLSearchParams(location.search).get('package');if(q){pk.value=q}
+var sd=document.getElementById('slotDate'),st=document.getElementById('slotTime'),sl=document.getElementById('slots');
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+var t0=new Date(),t1=new Date();t1.setDate(t1.getDate()+60);sd.min=iso(t0);sd.max=iso(t1);
+function note(t){sl.innerHTML='';var p=document.createElement('span');p.className='none';p.textContent=t;sl.appendChild(p)}
+var seq=0;
+function loadSlots(){
+ st.value='';
+ if(!pk.value||!sd.value){note(pk.value?'Pick a date to see open times.':'Choose a package, then a date.');return}
+ var my=++seq;note('Checking open times...');
+ fetch('/api/availability?package='+encodeURIComponent(pk.value)+'&date='+sd.value)
+ .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+ .then(function(x){
+  if(my!==seq)return;
+  if(!x.ok){note(x.j.error||'Could not load times.');return}
+  if(x.j.closed){note('We are closed that day. Please pick another date.');return}
+  if(!x.j.slots.length){note('No open times that day for this package. Please try another date.');return}
+  sl.innerHTML='';
+  x.j.slots.forEach(function(s){
+   var b=document.createElement('button');b.type='button';b.textContent=s.label;b.setAttribute('aria-pressed','false');
+   b.addEventListener('click',function(){
+    sl.querySelectorAll('button').forEach(function(o){o.setAttribute('aria-pressed','false')});
+    b.setAttribute('aria-pressed','true');st.value=s.time;
+    var e=document.querySelector('.err[data-for="slot"]');if(e)e.textContent='';
+   });
+   sl.appendChild(b);
+  });
+ })
+ .catch(function(){if(my===seq)note('Could not load times. Please call (385) 223-0877.')});
+}
 function sync(){aw.style.display=/^Mobile/.test(pk.value)?'block':'none'}
-pk.addEventListener('change',sync);sync();
+pk.addEventListener('change',function(){sync();loadSlots()});sd.addEventListener('change',loadSlots);sync();loadSlots();
 function clearErr(){document.querySelectorAll('.err').forEach(function(e){e.textContent=''});msg.className='';msg.textContent=''}
 f.addEventListener('submit',function(ev){
  ev.preventDefault();clearErr();
@@ -251,9 +283,9 @@ f.addEventListener('submit',function(ev){
  fetch('/api/booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
  .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
  .then(function(x){
-  if(x.ok){f.reset();sync();msg.className='ok';msg.textContent='Thank you! We received your request'+(x.j.vehicle?' for your '+x.j.vehicle:'')+'. We will contact you to confirm.'}
+  if(x.ok){f.reset();sync();loadSlots();msg.className='ok';msg.textContent='Thank you! We received your request'+(x.j.vehicle?' for your '+x.j.vehicle:'')+'. We will contact you to confirm.'}
   else{msg.className='bad';msg.textContent=x.j.error||'Something went wrong.';
-   var fl=x.j.fields||{};Object.keys(fl).forEach(function(k){var e=document.querySelector('.err[data-for="'+k+'"]');if(e)e.textContent=fl[k]})}
+   if(x.j.refresh)loadSlots();var fl=x.j.fields||{};Object.keys(fl).forEach(function(k){var e=document.querySelector('.err[data-for="'+k+'"]');if(e)e.textContent=fl[k]})}
  })
  .catch(function(){msg.className='bad';msg.textContent='We could not send your request. Please call (385) 223-0877.'})
  .then(function(){btn.disabled=false;btn.textContent='Send booking request'});

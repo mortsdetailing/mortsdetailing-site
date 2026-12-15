@@ -1,3 +1,4 @@
 azure-functions
 pymssql>=2.3.0
 azure-communication-email
+tzdata
