@@ -9,7 +9,7 @@ STEP = 30            # a new appointment may start every 30 minutes
 LEAD_HOURS = 12      # no bookings sooner than this from now
 MAX_DAYS = 60        # how far ahead customers can book
 BUFFER_SHOP = 30     # minutes kept free after a shop appointment
-BUFFER_MOBILE = 60   # minutes kept free after a mobile appointment (travel)
+BUFFER_MOBILE = 30   # minutes kept free after a mobile appointment
 
 _BASE = {
     "Interior - Standard": 60, "Interior - Premium": 120, "Interior - Executive": 240,
