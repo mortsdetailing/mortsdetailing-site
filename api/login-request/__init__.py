@@ -37,8 +37,8 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             conn.close()
         if row and row[0]:  # customer exists and wasn't rate limited
             mail.send_email(
-                email, "Your MortsDetailing sign-in code",
-                f"Your sign-in code is {code}\n\nIt expires in 10 minutes. "
+                email, "Your MortsDetailing verification code",
+                f"Your verification code is {code}\n\nUse it to create or reset your password. It expires in 10 minutes. "
                 "If you didn't ask for this, you can ignore this email.")
     except Exception:
         logging.exception("login-request failed")

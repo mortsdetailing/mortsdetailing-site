@@ -144,20 +144,43 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <div class="rule"></div>
 
 <div id="signin">
-<p>Enter your email to sign in or create an account. We'll send you a 6-digit code.</p>
-<form id="f1" novalidate>
-<label for="em">Email</label>
-<input type="email" id="em" autocomplete="email" required>
-<button class="btn" type="submit" id="b1">Email me a code</button>
+<form id="f0" novalidate>
+<p>Sign in with your password. We'll then email you a 6-digit code to finish.</p>
+<label for="em0">Email</label>
+<input type="email" id="em0" autocomplete="username" required>
+<label for="pw0">Password</label>
+<input type="password" id="pw0" autocomplete="current-password" maxlength="128" required>
+<button class="btn" type="submit" id="b0" style="margin-top:18px">Sign in</button>
+<div><button class="link" type="button" id="toReset">Create an account or forgot password</button></div>
 </form>
 <form id="f2" novalidate style="display:none">
+<p>Enter the 6-digit code we just emailed you.</p>
 <label for="cd">6-digit code</label>
 <input type="text" id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
-<button class="btn" type="submit" id="b2">Sign in</button>
-<div><button class="link" type="button" id="back">Use a different email</button></div>
+<button class="btn" type="submit" id="b2" style="margin-top:18px">Finish signing in</button>
+<div><button class="link" type="button" id="back">Start over</button></div>
+</form>
+<form id="f1" novalidate style="display:none">
+<p>Enter your email. We'll send a code so you can create your password, or reset a forgotten one.</p>
+<label for="em">Email</label>
+<input type="email" id="em" autocomplete="email" required>
+<button class="btn" type="submit" id="b1" style="margin-top:18px">Email me a code</button>
+<div><button class="link" type="button" id="toSign1">Back to sign in</button></div>
+</form>
+<form id="f3" novalidate style="display:none">
+<p>Enter the code we emailed, then choose a password.</p>
+<label for="cd3">6-digit code</label>
+<input type="text" id="cd3" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+<label for="pw1">New password</label>
+<input type="password" id="pw1" autocomplete="new-password" maxlength="128" required>
+<div style="font-size:14px;color:#44506f;margin-top:4px">At least 10 characters. A few random words works well.</div>
+<label for="pw2">Confirm password</label>
+<input type="password" id="pw2" autocomplete="new-password" maxlength="128" required>
+<button class="btn" type="submit" id="b3" style="margin-top:18px">Save password</button>
+<div><button class="link" type="button" id="toSign3">Back to sign in</button></div>
 </form>
 <div id="smsg" class="msg" role="status"></div>
-<p style="margin-top:24px;font-size:15px">New here? <a href="/book">Book your first service</a> and your account is created automatically.</p>
+<p style="margin-top:24px;font-size:15px">New here? Choose "Create an account" above, or <a href="/book">book your first service</a> and set a password later.</p>
 </div>
 
 <div id="acct" style="display:none">
@@ -276,20 +299,42 @@ $('vf').addEventListener('submit',function(e){e.preventDefault();
   if(x.j&&x.j.error&&/sign in/i.test(x.j.error)){setTok('');location.reload();return}vmsg(x.j.error||'Something went wrong.','bad');
   var fl=x.j.fields||{};Object.keys(fl).forEach(function(k){var er=document.querySelector('#vf .err[data-for="'+k+'"]');if(er)er.textContent=fl[k]});
  }).catch(function(){vmsg('Could not save. Please try again.','bad')}).then(function(){b.disabled=false;b.textContent='Save vehicle'})});
-$('f1').addEventListener('submit',function(e){e.preventDefault();email=$('em').value.trim();
- if(!email)return;$('b1').disabled=true;
- post('/api/login-request',{email:email}).then(function(x){
-  $('b1').disabled=false;
+var FORMS=['f0','f1','f2','f3'];
+function panel(id){FORMS.forEach(function(f){$(f).style.display=f===id?'block':'none'});msg('','')}
+function busy(id,on,t){var b=$(id);b.disabled=on;if(t)b.textContent=t}
+$('toReset').addEventListener('click',function(){$('em').value=$('em0').value;panel('f1')});
+$('toSign1').addEventListener('click',function(){panel('f0')});
+$('toSign3').addEventListener('click',function(){panel('f0')});
+$('back').addEventListener('click',function(){$('cd').value='';$('pw0').value='';panel('f0')});
+$('f0').addEventListener('submit',function(e){e.preventDefault();email=$('em0').value.trim();
+ if(!email||!$('pw0').value)return;busy('b0',true);
+ post('/api/login-password',{email:email,password:$('pw0').value}).then(function(x){
+  busy('b0',false);
   if(!x.ok){msg(x.j.error||'Something went wrong.','bad');return}
-  $('f1').style.display='none';$('f2').style.display='block';msg('A sign-in code is on its way. It expires in 10 minutes.','ok');$('cd').focus()
- }).catch(function(){$('b1').disabled=false;msg('Could not reach the server. Please try again.','bad')})});
-$('f2').addEventListener('submit',function(e){e.preventDefault();$('b2').disabled=true;
+  $('pw0').value='';panel('f2');msg('We emailed you a 6-digit code. It expires in 10 minutes.','ok');$('cd').focus()
+ }).catch(function(){busy('b0',false);msg('Could not reach the server. Please try again.','bad')})});
+$('f2').addEventListener('submit',function(e){e.preventDefault();busy('b2',true);
  post('/api/login-verify',{email:email,code:$('cd').value.trim()}).then(function(x){
-  $('b2').disabled=false;
+  busy('b2',false);
   if(!x.ok){msg(x.j.error||'That code did not work.','bad');return}
   setTok(x.j.token);return reload()
- }).catch(function(){$('b2').disabled=false;msg('Could not sign in. Please try again.','bad')})});
-$('back').addEventListener('click',function(){$('f2').style.display='none';$('f1').style.display='block';$('cd').value='';msg('','')});
+ }).catch(function(){busy('b2',false);msg('Could not sign in. Please try again.','bad')})});
+$('f1').addEventListener('submit',function(e){e.preventDefault();email=$('em').value.trim();
+ if(!email)return;busy('b1',true);
+ post('/api/login-request',{email:email}).then(function(x){
+  busy('b1',false);
+  if(!x.ok){msg(x.j.error||'Something went wrong.','bad');return}
+  panel('f3');msg('A code is on its way. It expires in 10 minutes.','ok');$('cd3').focus()
+ }).catch(function(){busy('b1',false);msg('Could not reach the server. Please try again.','bad')})});
+$('f3').addEventListener('submit',function(e){e.preventDefault();
+ if($('pw1').value!==$('pw2').value){msg('The two passwords do not match.','bad');return}
+ busy('b3',true);
+ post('/api/set-password',{email:email,code:$('cd3').value.trim(),password:$('pw1').value}).then(function(x){
+  busy('b3',false);
+  if(!x.ok){msg(x.j.error||'Something went wrong.','bad');return}
+  $('pw1').value='';$('pw2').value='';$('cd3').value='';$('em0').value=email;panel('f0');
+  msg('Password saved. Sign in with your new password.','ok');$('pw0').focus()
+ }).catch(function(){busy('b3',false);msg('Could not reach the server. Please try again.','bad')})});
 $('out').addEventListener('click',function(){post('/api/logout').then(function(){setTok('');location.reload()})});
 })();
 </script>
