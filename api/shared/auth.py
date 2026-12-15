@@ -28,6 +28,11 @@ def hash_token(token):
 
 
 def cookie_value(req):
+    """Session token from the X-Session header (what the site sends), else the cookie.
+    Static Web Apps drops Set-Cookie from managed functions, so the page keeps the token itself."""
+    hdr = (req.headers.get("x-session") or "").strip()
+    if hdr:
+        return hdr[:200]
     for part in (req.headers.get("cookie") or "").split(";"):
         k, _, v = part.strip().partition("=")
         if k == COOKIE:

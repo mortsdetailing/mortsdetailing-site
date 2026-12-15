@@ -42,4 +42,4 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         return _resp(500, {"error": "Something went wrong. Please try again."})
     if not row or not row[0]:
         return _resp(401, bad)
-    return _resp(200, {"ok": True}, {"Set-Cookie": auth.set_cookie_header(token)})
+    return _resp(200, {"ok": True, "token": token})
