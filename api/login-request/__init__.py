@@ -1,4 +1,4 @@
-"""POST /api/login-request {email} -> emails a 6-digit code if that email has a booking.
+"""POST /api/login-request {email} -> emails a 6-digit code (creates the account if the email is new).
 Always answers the same way so the form can't be used to discover customers."""
 import json
 import logging
@@ -9,7 +9,7 @@ import azure.functions as func
 from shared import auth, db, mail
 
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
-SAME = {"ok": True, "message": "If that email has a booking with us, a code is on its way."}
+SAME = {"ok": True, "message": "A sign-in code is on its way."}
 
 
 def _resp(status, body):

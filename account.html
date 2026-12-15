@@ -142,7 +142,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <div class="rule"></div>
 
 <div id="signin">
-<p>Sign in with the email you used to book. We'll send you a 6-digit code.</p>
+<p>Enter your email to sign in or create an account. We'll send you a 6-digit code.</p>
 <form id="f1" novalidate>
 <label for="em">Email</label>
 <input type="email" id="em" autocomplete="email" required>
@@ -223,7 +223,7 @@ $('f1').addEventListener('submit',function(e){e.preventDefault();email=$('em').v
  post('/api/login-request',{email:email}).then(function(x){
   $('b1').disabled=false;
   if(!x.ok){msg(x.j.error||'Something went wrong.','bad');return}
-  $('f1').style.display='none';$('f2').style.display='block';msg('If that email has a booking with us, a code is on its way. It expires in 10 minutes.','ok');$('cd').focus()
+  $('f1').style.display='none';$('f2').style.display='block';msg('A sign-in code is on its way. It expires in 10 minutes.','ok');$('cd').focus()
  }).catch(function(){$('b1').disabled=false;msg('Could not reach the server. Please try again.','bad')})});
 $('f2').addEventListener('submit',function(e){e.preventDefault();$('b2').disabled=true;
  post('/api/login-verify',{email:email,code:$('cd').value.trim()}).then(function(x){
