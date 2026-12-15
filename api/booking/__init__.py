@@ -96,8 +96,19 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         errors["email"] = "Please enter a valid email."
     if len(re.sub(r"\D", "", phone)) < 10:
         errors["phone"] = "Please enter a phone number with area code."
-    if not VIN_RE.match(vin):
-        errors["vin"] = "A VIN is 17 letters and numbers (no I, O or Q)."
+    v_year = _clean(data.get("vehicleYear"), 4)
+    v_make = _clean(data.get("vehicleMake"), 60)
+    v_model = _clean(data.get("vehicleModel"), 80)
+    if vin:
+        if not VIN_RE.match(vin):
+            errors["vin"] = "A VIN is 17 letters and numbers (no I, O or Q)."
+    else:
+        if not (v_year.isdigit() and 1950 <= int(v_year) <= 2100):
+            errors["vehicleYear"] = "Enter the year, or enter your VIN."
+        if len(v_make) < 2:
+            errors["vehicleMake"] = "Enter the make, or enter your VIN."
+        if len(v_model) < 1:
+            errors["vehicleModel"] = "Enter the model, or enter your VIN."
     if package not in PACKAGES:
         errors["package"] = "Please choose a package."
     if is_mobile and len(address) < 8:
@@ -112,7 +123,10 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     if errors:
         return _json(400, {"error": "Please fix the highlighted fields.", "fields": errors})
 
-    veh = decode_vin(vin)
+    if vin:
+        veh = decode_vin(vin)
+    else:  # no VIN: use exactly what the customer typed
+        veh = {"year": int(v_year), "make": v_make, "model": v_model}
 
     try:
         conn = pymssql.connect(
@@ -131,7 +145,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                 "@PreferredDate=%s, @PreferredTime=%s, @Notes=%s",
                 (
                     name, email, phone or None,
-                    vin, veh.get("year"), veh.get("make"), veh.get("model"), veh.get("trim"),
+                    vin or None, veh.get("year"), veh.get("make"), veh.get("model"), veh.get("trim"),
                     veh.get("body"), veh.get("engine"), veh.get("raw"),
                     int(bool(data.get("carbonCeramic"))), int(bool(data.get("matteOrSatin"))),
                     int(bool(data.get("ppfOrWrap"))), int(bool(data.get("existingCeramic"))),

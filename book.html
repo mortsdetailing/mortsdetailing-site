@@ -165,10 +165,19 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <option>Mobile Exterior - Executive</option>
 </select><div class="err" data-for="package"></div>
 
-<label for="vin">Vehicle VIN</label>
-<input type="text" id="vin" name="vin" maxlength="17" autocapitalize="characters" autocomplete="off" placeholder="17 characters" required>
-<div class="hint">Find it on the driver's door jamb, the base of the windshield, or your registration.</div>
+<label for="vin">Vehicle VIN <span style="font-weight:500">(recommended)</span></label>
+<input type="text" id="vin" name="vin" maxlength="17" autocapitalize="characters" autocomplete="off" placeholder="17 characters">
+<div class="hint">With your VIN we can look up your exact vehicle. Find it on the driver's door jamb, the base of the windshield, or your registration.</div>
 <div class="err" data-for="vin"></div>
+
+<div id="novin">
+<label style="margin-top:18px">No VIN handy? Tell us your vehicle instead</label>
+<div class="row">
+<div><input type="text" id="vehicleYear" name="vehicleYear" inputmode="numeric" maxlength="4" placeholder="Year"><div class="err" data-for="vehicleYear"></div></div>
+<div><input type="text" id="vehicleMake" name="vehicleMake" maxlength="60" placeholder="Make (e.g. Subaru)"><div class="err" data-for="vehicleMake"></div></div>
+</div>
+<input type="text" id="vehicleModel" name="vehicleModel" maxlength="80" placeholder="Model (e.g. WRX STI)" style="margin-top:12px"><div class="err" data-for="vehicleModel"></div>
+</div>
 
 <div class="checks">
 <label style="margin-top:18px">Does your vehicle have any of these?</label>
