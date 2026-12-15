@@ -110,6 +110,8 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 .ac button.link{background:none;border:0;color:var(--royal);font:inherit;text-decoration:underline;cursor:pointer;padding:0;margin-top:14px}
 .ac .card{border:1px solid #d5ddf3;border-radius:10px;padding:16px 18px;margin:12px 0;background:#fff}
 .ac .card b{color:var(--navy)}
+.ac .vrow{display:grid;grid-template-columns:90px 1fr 1fr;gap:10px}.ac .vchecks label{display:flex;gap:10px;align-items:center;font-weight:500;margin:8px 0}.ac .vchecks input{width:20px;height:20px}.ac .err{color:#7f1d1d;font-size:14px;margin-top:4px}.ac #vf{margin-top:10px;padding:18px;border:2px solid #d5def5;border-radius:14px}.ac .rm{margin-top:10px;display:block}
+.ac .card.sel{border-color:var(--royal);box-shadow:0 0 0 2px var(--royal)}.ac .hintsm{font-size:13px;color:#5a6a95;margin-top:8px}
 .ac .tag{display:inline-block;background:var(--ice);border-radius:20px;padding:2px 10px;font-size:13px;margin:4px 6px 0 0}
 .ac .msg{margin-top:14px;padding:12px 14px;border-radius:6px;display:none}
 .ac .msg.ok{display:block;background:#e6f4ea;color:#14532d}
@@ -162,7 +164,24 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <p id="hello" style="font-size:20px"></p>
 <h3>Your vehicles</h3>
 <div id="veh"></div>
-<h3>Service history</h3>
+<button class="link" type="button" id="addtoggle">+ Add a vehicle</button>
+<form id="vf" novalidate style="display:none">
+<label for="vvin">VIN <span style="font-weight:500">(recommended)</span></label>
+<input type="text" id="vvin" maxlength="17" autocapitalize="characters" autocomplete="off" placeholder="17 characters">
+<div class="err" data-for="vin"></div>
+<label>No VIN? Enter the vehicle instead</label>
+<div class="vrow"><input type="text" id="vyear" inputmode="numeric" maxlength="4" placeholder="Year"><input type="text" id="vmake" maxlength="60" placeholder="Make"><input type="text" id="vmodel" maxlength="80" placeholder="Model"></div>
+<div class="err" data-for="vehicleYear"></div><div class="err" data-for="vehicleMake"></div><div class="err" data-for="vehicleModel"></div>
+<div class="vchecks">
+<label><input type="checkbox" id="vcc"> Carbon ceramic brakes</label>
+<label><input type="checkbox" id="vms"> Matte or satin paint</label>
+<label><input type="checkbox" id="vpp"> Paint protection film or a wrap</label>
+<label><input type="checkbox" id="vec"> Existing ceramic coating</label>
+</div>
+<button class="btn" type="submit" id="vsave">Save vehicle</button>
+<div id="vmsg" class="msg" role="status"></div>
+</form>
+<h3 id="hist">Service history</h3><button class="link" type="button" id="showall" style="display:none;margin:0 0 10px">Show all vehicles</button>
 <div id="bks"></div>
 <p style="margin-top:28px"><a class="btn" href="/book">Book a service</a></p>
 <button class="link" type="button" id="out">Sign out</button>
@@ -190,7 +209,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var email='';
+var email='',selected=null;
 function msg(t,c){var m=$('smsg');m.className='msg '+c;m.textContent=t}
 function el(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
 function post(u,d){return fetch(u,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(d||{})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})}
@@ -198,26 +217,58 @@ function fmt(s){return s?String(s).slice(0,10):''}
 function show(d){
  $('signin').style.display='none';$('acct').style.display='block';
  $('hello').textContent='Welcome, '+d.customer.FullName+'.';
- var v=$('veh');v.textContent='';
+ var v=$('veh');v.textContent='';var hasB={};d.bookings.forEach(function(b){hasB[b.VehicleId]=1});
  d.vehicles.forEach(function(x){
   var c=el('div',null,'card');
   c.appendChild(el('b',[x.ModelYear,x.Make,x.Model,x.Trim].filter(Boolean).join(' ')||'Vehicle'));
   if(x.Vin)c.appendChild(el('div','VIN: '+x.Vin));
   if(x.Engine)c.appendChild(el('div',x.Engine));
   [['HasCarbonCeramicBrakes','Carbon ceramic brakes'],['HasMatteOrSatinPaint','Matte/satin paint'],['HasPpfOrWrap','PPF/wrap'],['HasExistingCeramic','Existing ceramic']].forEach(function(p){if(x[p[0]])c.appendChild(el('span',p[1],'tag'))});
+  if(!hasB[x.VehicleId]){var rb=el('button','Remove','link rm');rb.type='button';rb.addEventListener('click',function(){
+   if(!confirm('Remove this vehicle?'))return;
+   post('/api/vehicle-remove',{vehicleId:x.VehicleId}).then(function(r){if(r.ok)reload();else alert(r.j.error||'Could not remove.')})});c.appendChild(rb)}
   v.appendChild(c)});
  if(!d.vehicles.length)v.appendChild(el('p','No vehicles yet.'));
- var b=$('bks');b.textContent='';
- var vn={};d.vehicles.forEach(function(x){vn[x.VehicleId]=[x.ModelYear,x.Make,x.Model].filter(Boolean).join(' ')});
- d.bookings.forEach(function(x){
-  var c=el('div',null,'card');
-  c.appendChild(el('b',x.PackageName));
-  c.appendChild(el('div',(vn[x.VehicleId]||'')+(x.PreferredDate?' - requested '+fmt(x.PreferredDate):'')));
-  c.appendChild(el('div','Status: '+x.Status+' (submitted '+fmt(x.CreatedAt)+')'));
-  b.appendChild(c)});
- if(!d.bookings.length)b.appendChild(el('p','No bookings yet.'));
+ var vn={};d.vehicles.forEach(function(x){vn[x.VehicleId]=[x.ModelYear,x.Make,x.Model].filter(Boolean).join(' ')||'Vehicle'});
+ function renderBookings(){
+  var b=$('bks');b.textContent='';
+  var sel=selected&&vn[selected]?selected:null;
+  $('hist').textContent=sel?'Services for '+vn[sel]:'Service history';
+  $('showall').style.display=sel?'inline':'none';
+  document.querySelectorAll('#veh .card').forEach(function(c){c.classList.toggle('sel',String(c.getAttribute('data-vid'))===String(sel))});
+  var list=d.bookings.filter(function(x){return !sel||String(x.VehicleId)===String(sel)});
+  list.forEach(function(x){
+   var c=el('div',null,'card');
+   c.appendChild(el('b',x.PackageName));
+   c.appendChild(el('div',(sel?'':(vn[x.VehicleId]||'')+' - ')+(x.PreferredDate?fmt(x.PreferredDate)+(x.PreferredTime?' at '+x.PreferredTime:''):'date to be confirmed')));
+   c.appendChild(el('div','Status: '+x.Status+' (submitted '+fmt(x.CreatedAt)+')'));
+   b.appendChild(c)});
+  if(!list.length)b.appendChild(el('p',sel?'No services for this vehicle yet.':'No bookings yet.'));
+ }
+ d.vehicles.forEach(function(x,i){
+  var c=$('veh').children[i];if(!c)return;
+  c.setAttribute('data-vid',x.VehicleId);c.setAttribute('tabindex','0');c.setAttribute('role','button');c.style.cursor='pointer';
+  var pick=function(){selected=(String(selected)===String(x.VehicleId))?null:x.VehicleId;renderBookings()};
+  c.addEventListener('click',function(e){if(e.target.tagName!=='BUTTON')pick()});
+  c.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();pick()}});
+  c.appendChild(el('div','Tap to see services','hintsm'));
+ });
+ $('showall').onclick=function(){selected=null;renderBookings()};
+ renderBookings();
 }
-fetch('/api/me',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)show(d)}).catch(function(){});
+function reload(){return fetch('/api/me',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)show(d)}).catch(function(){})}
+reload();
+$('addtoggle').addEventListener('click',function(){var f=$('vf');f.style.display=f.style.display==='none'?'block':'none'});
+function vmsg(t,c){var m=$('vmsg');m.className='msg '+(c||'');m.textContent=t}
+$('vf').addEventListener('submit',function(e){e.preventDefault();
+ document.querySelectorAll('#vf .err').forEach(function(x){x.textContent=''});vmsg('');
+ var b=$('vsave');b.disabled=true;b.textContent='Saving...';
+ post('/api/vehicle-add',{vin:$('vvin').value.toUpperCase().replace(/\s/g,''),vehicleYear:$('vyear').value,vehicleMake:$('vmake').value,vehicleModel:$('vmodel').value,
+  carbonCeramic:$('vcc').checked,matteOrSatin:$('vms').checked,ppfOrWrap:$('vpp').checked,existingCeramic:$('vec').checked}).then(function(x){
+  if(x.ok){$('vf').reset();$('vf').style.display='none';return reload()}
+  vmsg(x.j.error||'Something went wrong.','bad');
+  var fl=x.j.fields||{};Object.keys(fl).forEach(function(k){var er=document.querySelector('#vf .err[data-for="'+k+'"]');if(er)er.textContent=fl[k]});
+ }).catch(function(){vmsg('Could not save. Please try again.','bad')}).then(function(){b.disabled=false;b.textContent='Save vehicle'})});
 $('f1').addEventListener('submit',function(e){e.preventDefault();email=$('em').value.trim();
  if(!email)return;$('b1').disabled=true;
  post('/api/login-request',{email:email}).then(function(x){
