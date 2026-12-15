@@ -1,0 +1,150 @@
+"""POST /api/booking - validate a booking request, decode the VIN with NHTSA vPIC,
+and save customer, vehicle and booking through the dbo.usp_CreateBooking procedure.
+
+App settings (Azure portal > Static Web App > Environment variables):
+  SQL_SERVER    e.g. mortsdetailing.database.windows.net
+  SQL_DATABASE  MortsDetailing
+  SQL_USER      web_app
+  SQL_PASSWORD  (the web_app password; never put it in the repo)
+"""
+import json
+import logging
+import os
+import re
+import urllib.request
+from datetime import datetime
+
+import azure.functions as func
+import pymssql
+
+PACKAGES = {
+    "Interior - Standard", "Interior - Premium", "Interior - Executive",
+    "Exterior - Standard", "Exterior - Premium", "Exterior - Executive",
+    "Protection - Ceramic Coating Consumer", "Protection - Ceramic Coating Professional",
+    "Protection - Paint Correction",
+    "Mobile Interior - Standard", "Mobile Interior - Premium", "Mobile Interior - Executive",
+    "Mobile Exterior - Standard", "Mobile Exterior - Premium", "Mobile Exterior - Executive",
+}
+VIN_RE = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")          # VINs never use I, O or Q
+EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
+NHTSA_URL = "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/{vin}?format=json"
+
+
+def _json(status, body):
+    return func.HttpResponse(json.dumps(body), status_code=status, mimetype="application/json")
+
+
+def _clean(value, limit):
+    value = ("" if value is None else str(value)).strip()
+    return value[:limit]
+
+
+def decode_vin(vin):
+    """Return a dict of vehicle fields, or {} if NHTSA is unreachable or has no data."""
+    try:
+        with urllib.request.urlopen(NHTSA_URL.format(vin=vin), timeout=8) as resp:
+            row = (json.load(resp).get("Results") or [{}])[0]
+    except Exception:  # network trouble must never block a booking
+        logging.warning("VIN decode failed", exc_info=True)
+        return {}
+    if not row.get("Make"):
+        return {}
+    year = row.get("ModelYear") or ""
+    engine_bits = [
+        f"{row['DisplacementL'][:4]}L" if row.get("DisplacementL") else "",
+        f"{row['EngineCylinders']}cyl" if row.get("EngineCylinders") else "",
+        row.get("FuelTypePrimary") or "",
+    ]
+    keep = {k: v for k, v in row.items() if v not in ("", None, "Not Applicable")}
+    return {
+        "year": int(year) if year.isdigit() else None,
+        "make": _clean(row.get("Make"), 60) or None,
+        "model": _clean(row.get("Model"), 80) or None,
+        "trim": _clean(" ".join(x for x in (row.get("Trim"), row.get("Series")) if x), 120) or None,
+        "body": _clean(row.get("BodyClass"), 120) or None,
+        "engine": _clean(" ".join(b for b in engine_bits if b), 200) or None,
+        "raw": json.dumps(keep)[:20000],
+    }
+
+
+def main(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        data = req.get_json()
+    except ValueError:
+        return _json(400, {"error": "Invalid request."})
+    if not isinstance(data, dict):
+        return _json(400, {"error": "Invalid request."})
+
+    # Honeypot: real visitors never fill this hidden field, bots usually do.
+    if data.get("website"):
+        return _json(200, {"ok": True})
+
+    name = _clean(data.get("fullName"), 150)
+    email = _clean(data.get("email"), 254).lower()
+    phone = _clean(data.get("phone"), 30)
+    vin = _clean(data.get("vin"), 17).upper()
+    package = _clean(data.get("package"), 120)
+    is_mobile = bool(data.get("isMobile")) or package.startswith("Mobile")
+    address = _clean(data.get("address"), 300)
+    notes = _clean(data.get("notes"), 1000)
+    time_pref = _clean(data.get("preferredTime"), 50)
+
+    errors = {}
+    if len(name) < 2:
+        errors["fullName"] = "Please enter your name."
+    if not EMAIL_RE.match(email):
+        errors["email"] = "Please enter a valid email."
+    if len(re.sub(r"\D", "", phone)) < 10:
+        errors["phone"] = "Please enter a phone number with area code."
+    if not VIN_RE.match(vin):
+        errors["vin"] = "A VIN is 17 letters and numbers (no I, O or Q)."
+    if package not in PACKAGES:
+        errors["package"] = "Please choose a package."
+    if is_mobile and len(address) < 8:
+        errors["address"] = "Please enter the address for mobile service."
+
+    pref_date = None
+    if data.get("preferredDate"):
+        try:
+            pref_date = datetime.strptime(str(data["preferredDate"]), "%Y-%m-%d").date()
+        except ValueError:
+            errors["preferredDate"] = "Please choose a valid date."
+    if errors:
+        return _json(400, {"error": "Please fix the highlighted fields.", "fields": errors})
+
+    veh = decode_vin(vin)
+
+    try:
+        conn = pymssql.connect(
+            server=os.environ["SQL_SERVER"], user=os.environ["SQL_USER"],
+            password=os.environ["SQL_PASSWORD"], database=os.environ["SQL_DATABASE"],
+            login_timeout=20, timeout=20,
+        )
+        try:
+            cur = conn.cursor()
+            cur.execute(
+                "EXEC dbo.usp_CreateBooking "
+                "@FullName=%s, @Email=%s, @Phone=%s, @Vin=%s, @ModelYear=%s, @Make=%s, @Model=%s, "
+                "@Trim=%s, @BodyClass=%s, @Engine=%s, @VinDecodeJson=%s, "
+                "@HasCarbonCeramicBrakes=%s, @HasMatteOrSatinPaint=%s, @HasPpfOrWrap=%s, "
+                "@HasExistingCeramic=%s, @PackageName=%s, @IsMobile=%s, @ServiceAddress=%s, "
+                "@PreferredDate=%s, @PreferredTime=%s, @Notes=%s",
+                (
+                    name, email, phone or None,
+                    vin, veh.get("year"), veh.get("make"), veh.get("model"), veh.get("trim"),
+                    veh.get("body"), veh.get("engine"), veh.get("raw"),
+                    int(bool(data.get("carbonCeramic"))), int(bool(data.get("matteOrSatin"))),
+                    int(bool(data.get("ppfOrWrap"))), int(bool(data.get("existingCeramic"))),
+                    package, int(is_mobile), address or None, pref_date, time_pref or None, notes or None,
+                ),
+            )
+            row = cur.fetchone()
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception:
+        logging.exception("Booking save failed")
+        return _json(500, {"error": "We couldn't save your request. Please call (385) 223-0877."})
+
+    vehicle = " ".join(str(x) for x in (veh.get("year"), veh.get("make"), veh.get("model")) if x)
+    return _json(200, {"ok": True, "bookingId": row[0] if row else None, "vehicle": vehicle or None})

@@ -19,6 +19,13 @@
     {
       "route": "/subscribe",
       "rewrite": "/subscribe.html"
+    },
+    {
+      "route": "/book",
+      "rewrite": "/book.html"
     }
-  ]
+  ],
+  "platform": {
+    "apiRuntime": "python:3.11"
+  }
 }
