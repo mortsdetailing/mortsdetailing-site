@@ -230,13 +230,28 @@ function show(d){
   document.querySelectorAll('#veh .card').forEach(function(c){c.classList.toggle('sel',String(c.getAttribute('data-vid'))===String(sel))});
   if(!visible)return;
   var list=d.bookings.filter(function(x){return !sel||String(x.VehicleId)===String(sel)});
+  var t=new Date(),today=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
+  var up=[],past=[];
   list.forEach(function(x){
-   var c=el('div',null,'card');
-   c.appendChild(el('b',x.PackageName));
-   c.appendChild(el('div',(sel?'':(vn[x.VehicleId]||'')+' - ')+(x.PreferredDate?fmt(x.PreferredDate)+(x.PreferredTime?' at '+x.PreferredTime:''):'date to be confirmed')));
-   c.appendChild(el('div','Status: '+x.Status+' (submitted '+fmt(x.CreatedAt)+')'));
-   b.appendChild(c)});
-  if(!list.length)b.appendChild(el('p',sel?'No services for this vehicle yet.':'No services yet.'));
+   var open=(x.Status==='Requested'||x.Status==='Confirmed');
+   var dt=x.PreferredDate?fmt(x.PreferredDate):'';
+   (open&&(!dt||dt>=today)?up:past).push(x);
+  });
+  up.sort(function(a,b){return (fmt(a.PreferredDate)||'9999').localeCompare(fmt(b.PreferredDate)||'9999')});
+  past.sort(function(a,b){return (fmt(b.PreferredDate)||fmt(b.CreatedAt)).localeCompare(fmt(a.PreferredDate)||fmt(a.CreatedAt))});
+  function group(title,arr){
+   if(!arr.length)return;
+   var h=el('div',title,'grp');h.style.cssText='font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:14px;color:#4169e1;margin:16px 0 8px';
+   b.appendChild(h);
+   arr.forEach(function(x){
+    var c=el('div',null,'card');
+    c.appendChild(el('b',x.PackageName));
+    c.appendChild(el('div',x.PreferredDate?fmt(x.PreferredDate)+(x.PreferredTime?' at '+x.PreferredTime:''):'Date to be confirmed'));
+    c.appendChild(el('div','Status: '+x.Status));
+    b.appendChild(c)});
+  }
+  group('Upcoming',up);group('Past services',past);
+  if(!list.length)b.appendChild(el('p','No services for this vehicle yet.'));
  }
  d.vehicles.forEach(function(x,i){
   var c=$('veh').children[i];if(!c)return;
