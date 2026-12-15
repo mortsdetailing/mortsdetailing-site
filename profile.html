@@ -166,8 +166,10 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <button class="btn" type="submit" id="vsave">Save vehicle</button>
 <div id="vmsg" class="msg" role="status"></div>
 </form>
-<h3 id="hist">Service history</h3><button class="link" type="button" id="showall" style="display:none;margin:0 0 10px">Show all vehicles</button>
+<div id="histwrap" style="display:none">
+<h3 id="hist">Service history</h3><button class="link" type="button" id="showall" style="margin:0 0 10px">Hide services</button>
 <div id="bks"></div>
+</div>
 <p style="margin-top:28px"><a class="btn" href="/book">Book a service</a></p>
 <button class="link" type="button" id="out">Sign out</button>
 </div>
@@ -222,9 +224,11 @@ function show(d){
  function renderBookings(){
   var b=$('bks');b.textContent='';
   var sel=selected&&vn[selected]?selected:null;
-  $('hist').textContent=sel?'Services for '+vn[sel]:'Service history';
-  $('showall').style.display=sel?'inline':'none';
+  var visible=!!sel;
+  $('histwrap').style.display=visible?'block':'none';
+  $('hist').textContent=sel?'Services for '+vn[sel]:'';
   document.querySelectorAll('#veh .card').forEach(function(c){c.classList.toggle('sel',String(c.getAttribute('data-vid'))===String(sel))});
+  if(!visible)return;
   var list=d.bookings.filter(function(x){return !sel||String(x.VehicleId)===String(sel)});
   list.forEach(function(x){
    var c=el('div',null,'card');
@@ -232,7 +236,7 @@ function show(d){
    c.appendChild(el('div',(sel?'':(vn[x.VehicleId]||'')+' - ')+(x.PreferredDate?fmt(x.PreferredDate)+(x.PreferredTime?' at '+x.PreferredTime:''):'date to be confirmed')));
    c.appendChild(el('div','Status: '+x.Status+' (submitted '+fmt(x.CreatedAt)+')'));
    b.appendChild(c)});
-  if(!list.length)b.appendChild(el('p',sel?'No services for this vehicle yet.':'No bookings yet.'));
+  if(!list.length)b.appendChild(el('p',sel?'No services for this vehicle yet.':'No services yet.'));
  }
  d.vehicles.forEach(function(x,i){
   var c=$('veh').children[i];if(!c)return;
