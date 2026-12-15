@@ -127,12 +127,14 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <a class="brand" href="/" aria-label="MortsDetailing home"><img src="logo.png" alt="MortsDetailing" width="90" height="62"></a>
 <nav aria-label="Main">
 <a href="/">Home</a>
-<a href="/services">Services</a>
-<a href="/mobile">Mobile</a>
+<div class="dd" data-base="/services"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">Services <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/services">All Services</a><a role="menuitem" href="/services/interior">Interior</a><a role="menuitem" href="/services/exterior">Exterior</a><a role="menuitem" href="/services/protection">Protection &amp; Correction</a></div></div>
+<div class="dd" data-base="/mobile"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">Mobile <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/mobile">All Mobile Services</a><a role="menuitem" href="/mobile/interior">Interior</a><a role="menuitem" href="/mobile/exterior">Exterior</a></div></div>
 <a href="/about">About</a>
 <a href="/contact">Contact</a>
-<div class="dd"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">My Account <span class="car" aria-hidden="true"></span></button>
-<div class="ddmenu" role="menu"><a role="menuitem" href="/account" id="ddIn">Sign in</a><a role="menuitem" href="/profile">Profile</a></div></div>
+<div class="dd" data-base="/account" data-also="/profile,/vehicles"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">My Account <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/account" id="ddIn">Sign in</a><a role="menuitem" href="/profile">Profile</a><a role="menuitem" href="/vehicles">Vehicles</a></div></div>
 <a class="navcta" href="/subscribe">Subscribe</a>
 </nav>
 </div>
@@ -147,30 +149,25 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 
 <div id="acct" style="display:none">
 <p id="hello" style="font-size:20px"></p>
-<h3>Your vehicles</h3>
-<div id="veh"></div>
-<button class="link" type="button" id="addtoggle">+ Add a vehicle</button>
-<form id="vf" novalidate style="display:none">
-<label for="vvin">VIN <span style="font-weight:500">(recommended)</span></label>
-<input type="text" id="vvin" maxlength="17" autocapitalize="characters" autocomplete="off" placeholder="17 characters">
-<div class="err" data-for="vin"></div>
-<label>No VIN? Enter the vehicle instead</label>
-<div class="vrow"><input type="text" id="vyear" inputmode="numeric" maxlength="4" placeholder="Year"><input type="text" id="vmake" maxlength="60" placeholder="Make"><input type="text" id="vmodel" maxlength="80" placeholder="Model"></div>
-<div class="err" data-for="vehicleYear"></div><div class="err" data-for="vehicleMake"></div><div class="err" data-for="vehicleModel"></div>
-<div class="vchecks">
-<label><input type="checkbox" id="vcc"> Carbon ceramic brakes</label>
-<label><input type="checkbox" id="vms"> Matte or satin paint</label>
-<label><input type="checkbox" id="vpp"> Paint protection film or a wrap</label>
-<label><input type="checkbox" id="vec"> Existing ceramic coating</label>
-</div>
-<button class="btn" type="submit" id="vsave">Save vehicle</button>
-<div id="vmsg" class="msg" role="status"></div>
+<h3>My information</h3>
+<p style="margin:0 0 6px">This is saved to your account and filled in when you book.</p>
+<form id="pf" novalidate>
+<label for="pname">Full name</label>
+<input type="text" id="pname" maxlength="150" autocomplete="name" required>
+<div class="err" data-for="fullName"></div>
+<label for="pemail">Email</label>
+<input type="email" id="pemail" readonly>
+<div style="font-size:14px;color:#44506f;margin-top:4px">Your email is your sign-in, so it can't be changed here.</div>
+<label for="pphone">Phone</label>
+<input type="tel" id="pphone" maxlength="30" autocomplete="tel">
+<div class="err" data-for="phone"></div>
+<label for="paddr">Service address <span style="font-weight:500">(for mobile detailing)</span></label>
+<input type="text" id="paddr" maxlength="300" autocomplete="street-address">
+<div class="err" data-for="address"></div>
+<button class="btn" type="submit" id="psave" style="margin-top:18px">Save changes</button>
+<div id="pmsg" class="msg" role="status"></div>
 </form>
-<div id="histwrap" style="display:none">
-<h3 id="hist">Service history</h3><button class="link" type="button" id="showall" style="margin:0 0 10px">Hide services</button>
-<div id="bks"></div>
-</div>
-<p style="margin-top:28px"><a class="btn" href="/book">Book a service</a></p>
+<p style="margin-top:28px"><a class="btn" href="/vehicles">My vehicles</a> <a class="btn" href="/book" style="margin-left:8px">Book a service</a></p>
 <button class="link" type="button" id="out">Sign out</button>
 </div>
 </div>
@@ -196,89 +193,26 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var email='',selected=null;
-function el(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
 var KEY='morts_session';
 function tok(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
 function setTok(t){try{if(t)localStorage.setItem(KEY,t);else localStorage.removeItem(KEY)}catch(e){}}
 function hdrs(){var h={'Content-Type':'application/json'},t=tok();if(t)h['X-Session']=t;return h}
 function post(u,d){return fetch(u,{method:'POST',headers:hdrs(),body:JSON.stringify(d||{})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})}
-function fmt(s){return s?String(s).slice(0,10):''}
-function show(d){
- if(!d||!d.customer)return;
- $('acct').style.display='block';
- $('hello').textContent='Welcome, '+d.customer.FullName+'.';
- var v=$('veh');v.textContent='';var hasB={};d.bookings.forEach(function(b){hasB[b.VehicleId]=1});
- d.vehicles.forEach(function(x){
-  var c=el('div',null,'card');
-  c.appendChild(el('b',[x.ModelYear,x.Make,x.Model,x.Trim].filter(Boolean).join(' ')||'Vehicle'));
-  if(x.Vin)c.appendChild(el('div','VIN: '+x.Vin));
-  if(x.Engine)c.appendChild(el('div',x.Engine));
-  [['HasCarbonCeramicBrakes','Carbon ceramic brakes'],['HasMatteOrSatinPaint','Matte/satin paint'],['HasPpfOrWrap','PPF/wrap'],['HasExistingCeramic','Existing ceramic']].forEach(function(p){if(x[p[0]])c.appendChild(el('span',p[1],'tag'))});
-  if(!hasB[x.VehicleId]){var rb=el('button','Remove','link rm');rb.type='button';rb.addEventListener('click',function(){
-   if(!confirm('Remove this vehicle?'))return;
-   post('/api/vehicle-remove',{vehicleId:x.VehicleId}).then(function(r){if(r.ok)reload();else alert(r.j.error||'Could not remove.')})});c.appendChild(rb)}
-  v.appendChild(c)});
- if(!d.vehicles.length)v.appendChild(el('p','No vehicles yet.'));
- var vn={};d.vehicles.forEach(function(x){vn[x.VehicleId]=[x.ModelYear,x.Make,x.Model].filter(Boolean).join(' ')||'Vehicle'});
- function renderBookings(){
-  var b=$('bks');b.textContent='';
-  var sel=selected&&vn[selected]?selected:null;
-  var visible=!!sel;
-  $('histwrap').style.display=visible?'block':'none';
-  $('hist').textContent=sel?'Services for '+vn[sel]:'';
-  document.querySelectorAll('#veh .card').forEach(function(c){c.classList.toggle('sel',String(c.getAttribute('data-vid'))===String(sel))});
-  if(!visible)return;
-  var list=d.bookings.filter(function(x){return !sel||String(x.VehicleId)===String(sel)});
-  var t=new Date(),today=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
-  var up=[],past=[];
-  list.forEach(function(x){
-   var open=(x.Status==='Requested'||x.Status==='Confirmed');
-   var dt=x.PreferredDate?fmt(x.PreferredDate):'';
-   (open&&(!dt||dt>=today)?up:past).push(x);
-  });
-  up.sort(function(a,b){return (fmt(a.PreferredDate)||'9999').localeCompare(fmt(b.PreferredDate)||'9999')});
-  past.sort(function(a,b){return (fmt(b.PreferredDate)||fmt(b.CreatedAt)).localeCompare(fmt(a.PreferredDate)||fmt(a.CreatedAt))});
-  function group(title,arr){
-   if(!arr.length)return;
-   var h=el('div',title,'grp');h.style.cssText='font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:14px;color:#4169e1;margin:16px 0 8px';
-   b.appendChild(h);
-   arr.forEach(function(x){
-    var c=el('div',null,'card');
-    c.appendChild(el('b',x.PackageName));
-    c.appendChild(el('div',x.PreferredDate?fmt(x.PreferredDate)+(x.PreferredTime?' at '+x.PreferredTime:''):'Date to be confirmed'));
-    c.appendChild(el('div','Status: '+x.Status));
-    b.appendChild(c)});
-  }
-  group('Upcoming',up);group('Past services',past);
-  if(!list.length)b.appendChild(el('p','No services for this vehicle yet.'));
- }
- d.vehicles.forEach(function(x,i){
-  var c=$('veh').children[i];if(!c)return;
-  c.setAttribute('data-vid',x.VehicleId);c.setAttribute('tabindex','0');c.setAttribute('role','button');c.style.cursor='pointer';
-  var pick=function(){selected=(String(selected)===String(x.VehicleId))?null:x.VehicleId;renderBookings()};
-  c.addEventListener('click',function(e){if(e.target.tagName!=='BUTTON')pick()});
-  c.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();pick()}});
-  c.appendChild(el('div','Tap to see services','hintsm'));
- });
- $('showall').onclick=function(){selected=null;renderBookings()};
- renderBookings();
-}
-function reload(){
- if(!tok()){location.replace('/account');return Promise.resolve()}
- return fetch('/api/me',{headers:hdrs()}).then(function(r){if(r.status===401){setTok('');location.replace('/account');return null}return r.ok?r.json():null}).then(function(d){if(d)show(d)}).catch(function(){})}
-reload();
-$('addtoggle').addEventListener('click',function(){var f=$('vf');f.style.display=f.style.display==='none'?'block':'none'});
-function vmsg(t,c){var m=$('vmsg');m.className='msg '+(c||'');m.textContent=t}
-$('vf').addEventListener('submit',function(e){e.preventDefault();
- document.querySelectorAll('#vf .err').forEach(function(x){x.textContent=''});vmsg('');
- var b=$('vsave');b.disabled=true;b.textContent='Saving...';
- post('/api/vehicle-add',{vin:$('vvin').value.toUpperCase().replace(/\s/g,''),vehicleYear:$('vyear').value,vehicleMake:$('vmake').value,vehicleModel:$('vmodel').value,
-  carbonCeramic:$('vcc').checked,matteOrSatin:$('vms').checked,ppfOrWrap:$('vpp').checked,existingCeramic:$('vec').checked}).then(function(x){
-  if(x.ok){$('vf').reset();$('vf').style.display='none';return reload()}
-  if(x.j&&x.j.error&&/sign in/i.test(x.j.error)){setTok('');location.reload();return}vmsg(x.j.error||'Something went wrong.','bad');
-  var fl=x.j.fields||{};Object.keys(fl).forEach(function(k){var er=document.querySelector('#vf .err[data-for="'+k+'"]');if(er)er.textContent=fl[k]});
- }).catch(function(){vmsg('Could not save. Please try again.','bad')}).then(function(){b.disabled=false;b.textContent='Save vehicle'})});
+function pmsg(t,c){var m=$('pmsg');m.className='msg '+(c||'');m.textContent=t}
+function fill(d){var c=d.customer;
+ $('acct').style.display='block';$('hello').textContent='Welcome, '+c.FullName+'.';
+ $('pname').value=c.FullName||'';$('pemail').value=c.Email||'';$('pphone').value=c.Phone||'';$('paddr').value=c.ServiceAddress||''}
+if(!tok()){location.replace('/account')}else{
+ fetch('/api/me',{headers:hdrs()}).then(function(r){if(r.status===401){setTok('');location.replace('/account');return null}return r.ok?r.json():null}).then(function(d){if(d&&d.customer)fill(d)}).catch(function(){})}
+$('pf').addEventListener('submit',function(e){e.preventDefault();
+ document.querySelectorAll('#pf .err').forEach(function(x){x.textContent=''});pmsg('');
+ var b=$('psave');b.disabled=true;b.textContent='Saving...';
+ post('/api/profile-save',{fullName:$('pname').value,phone:$('pphone').value,address:$('paddr').value}).then(function(x){
+  if(x.ok){pmsg('Saved.','ok');$('hello').textContent='Welcome, '+$('pname').value.trim()+'.';return}
+  if(x.j&&x.j.error&&/sign in/i.test(x.j.error)){setTok('');location.replace('/account');return}
+  pmsg(x.j.error||'Something went wrong.','bad');
+  var fl=x.j.fields||{};Object.keys(fl).forEach(function(k){var er=document.querySelector('#pf .err[data-for="'+k+'"]');if(er)er.textContent=fl[k]});
+ }).catch(function(){pmsg('Could not save. Please try again.','bad')}).then(function(){b.disabled=false;b.textContent='Save changes'})});
 $('out').addEventListener('click',function(){post('/api/logout').then(function(){setTok('');location.href='/account'})});
 })();
 </script>

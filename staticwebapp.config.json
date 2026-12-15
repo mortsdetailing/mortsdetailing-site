@@ -31,6 +31,30 @@
     {
       "route": "/profile",
       "rewrite": "/profile.html"
+    },
+    {
+      "route": "/services/interior",
+      "rewrite": "/services-interior.html"
+    },
+    {
+      "route": "/services/exterior",
+      "rewrite": "/services-exterior.html"
+    },
+    {
+      "route": "/services/protection",
+      "rewrite": "/services-protection.html"
+    },
+    {
+      "route": "/mobile/interior",
+      "rewrite": "/mobile-interior.html"
+    },
+    {
+      "route": "/mobile/exterior",
+      "rewrite": "/mobile-exterior.html"
+    },
+    {
+      "route": "/vehicles",
+      "rewrite": "/vehicles.html"
     }
   ],
   "platform": {
