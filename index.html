@@ -117,6 +117,7 @@ video.herovid{display:block;margin:0 auto 30px;width:100%;max-width:720px;border
 .hero{padding:56px 0 64px}
 .hero h1{margin-top:0}
 #reviews{background:#fff}
+[hidden]{display:none!important}
 .rsum{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px;font-size:18px}
 .stars{color:#f5b301;letter-spacing:2px;font-size:22px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:26px}
@@ -168,14 +169,15 @@ video.herovid{display:block;margin:0 auto 30px;width:100%;max-width:720px;border
 </div>
 </div>
 
-<section id="reviews" hidden>
+<section id="reviews">
 <div class="wrap">
 <div class="label">Reviews</div>
 <h2>What Customers Say</h2>
 <div class="rule"></div>
+<p id="rintro" style="max-width:620px">Happy with your detail? A quick Google review helps other Utah County drivers find us.</p>
 <div class="rsum" id="rsum"></div>
 <div class="rgrid" id="rgrid"></div>
-<p><a class="btn" id="rall" href="#" rel="noopener" target="_blank">See all reviews on Google</a> <a class="btn ghost" id="rwrite" href="#" rel="noopener" target="_blank" style="margin-left:8px;color:var(--royal);border-color:var(--royal)">Write a review</a></p>
+<p><a class="btn" id="rwrite" href="https://g.page/r/CSiEfHrr6qwGEBM/review" rel="noopener" target="_blank">Leave a Google review</a> <a class="btn ghost" id="rall" href="#" rel="noopener" target="_blank" hidden style="margin-left:8px;color:var(--royal);border-color:var(--royal)">See all reviews on Google</a></p>
 </div>
 </section>
 
@@ -215,8 +217,7 @@ fetch('/api/reviews').then(function(r){return r.ok?r.json():null}).then(function
  if(d.rating){sum.appendChild(el('span','stars',stars(Math.round(d.rating))));sum.appendChild(el('span',null,d.rating.toFixed(1)+' on Google'+(d.count?' ('+d.count+' reviews)':'')))}
  var g=document.getElementById('rgrid');
  d.reviews.forEach(function(v){var c=el('div','rcard');c.appendChild(el('div','stars',stars(v.rating)));c.appendChild(el('p',null,'\u201c'+v.text+'\u201d'));c.appendChild(el('div','who',v.author));if(v.when)c.appendChild(el('div','when',v.when));g.appendChild(c)});
- document.getElementById('rall').href=d.url;document.getElementById('rwrite').href=d.writeUrl;
- sec.hidden=false}).catch(function(){});
+ document.getElementById('rall').href=d.url;document.getElementById('rall').hidden=false;document.getElementById('rintro').hidden=true}).catch(function(){});
 })();
 </script>
 <script src="menu.js" defer></script>
