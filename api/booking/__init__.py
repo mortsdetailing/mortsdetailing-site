@@ -17,6 +17,8 @@ from datetime import datetime
 import azure.functions as func
 import pymssql
 
+from shared import mail
+
 PACKAGES = {
     "Interior - Standard", "Interior - Premium", "Interior - Executive",
     "Exterior - Standard", "Exterior - Premium", "Exterior - Executive",
@@ -161,4 +163,20 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         return _json(500, {"error": "We couldn't save your request. Please call (385) 223-0877."})
 
     vehicle = " ".join(str(x) for x in (veh.get("year"), veh.get("make"), veh.get("model")) if x)
+    try:  # an email problem must never lose a saved booking
+        flags = [label for key, label in (
+            ("carbonCeramic", "CARBON CERAMIC BRAKES"), ("matteOrSatin", "matte/satin paint"),
+            ("ppfOrWrap", "PPF/wrap"), ("existingCeramic", "existing ceramic")) if data.get(key)]
+        mail.send_email(
+            os.environ.get("ALERT_EMAIL", "dave@mortsdetailing.com"),
+            f"New booking request: {package}",
+            "\n".join([
+                f"Package: {package}", f"Name: {name}", f"Phone: {phone}", f"Email: {email}",
+                f"Vehicle: {vehicle or 'not decoded'}" + (f" ({veh.get('trim')})" if veh.get("trim") else ""),
+                f"VIN: {vin or 'not given'}", f"Engine: {veh.get('engine') or '-'}",
+                f"Equipment: {', '.join(flags) or 'none checked'}",
+                f"Preferred: {pref_date or '-'} {time_pref}", f"Mobile address: {address or '-'}",
+                f"Notes: {notes or '-'}", f"Booking id: {row[0] if row else '?'}"]))
+    except Exception:
+        logging.exception("alert email failed")
     return _json(200, {"ok": True, "bookingId": row[0] if row else None, "vehicle": vehicle or None})

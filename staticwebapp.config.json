@@ -23,6 +23,10 @@
     {
       "route": "/book",
       "rewrite": "/book.html"
+    },
+    {
+      "route": "/account",
+      "rewrite": "/account.html"
     }
   ],
   "platform": {
