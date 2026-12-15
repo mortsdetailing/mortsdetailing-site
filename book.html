@@ -106,7 +106,8 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 .bk{max-width:720px}
 .bk label{display:block;font-weight:700;margin:18px 0 6px;font-size:15px}
 .acctbox{background:#eef2fc;border:1px solid #d5def5;border-radius:10px;padding:14px 16px;margin:0 0 18px}.acctbox a,.acctbox button.link{color:#2f55c9;font:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}.acctbox select{margin-top:8px}
-.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:20px}.slots .none{color:#5a6a95;font-size:.95rem}.slots button{font:inherit;font-weight:600;padding:9px 14px;border:1px solid #b9c4e4;border-radius:6px;background:#fff;color:#0b1f4f;cursor:pointer}.slots button[aria-pressed=true]{background:#0b1f4f;color:#fff;border-color:#0b1f4f}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:20px}.slots .none{color:#5a6a95;font-size:.95rem}.slots button{font:inherit;font-weight:600;padding:9px 14px;border:1px solid #b9c4e4;border-radius:6px;background:#fff;color:#0b1f4f;cursor:pointer}.slots button:disabled{background:#eceff6;color:#9aa5c4;border-color:#dfe5f3;cursor:not-allowed;text-decoration:line-through}.slotnote{font-size:14px;color:#44506f;margin-top:8px;min-height:1px}
+.slots button[aria-pressed=true]{background:#0b1f4f;color:#fff;border-color:#0b1f4f}
 .bk input[type=text],.bk input[type=email],.bk input[type=tel],.bk input[type=date],.bk select,.bk textarea{width:100%;font:inherit;padding:12px;border:1px solid #b9c4e4;border-radius:6px;background:#fff;color:#0b1f4f}
 .bk textarea{min-height:90px}
 .bk .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -202,8 +203,9 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 
 <label for="slotDate">Appointment date</label>
 <input type="date" id="slotDate" name="slotDate" required>
-<div class="hint">Open Monday-Friday 8 am - 5 pm and Saturday 9 am - 5 pm. Times shown are open for the package you chose.</div>
+<div class="hint">Open Monday-Friday 8 am - 5 pm and Saturday 9 am - 5 pm. Times are for the package you chose.</div>
 <div id="slots" class="slots" role="group" aria-label="Available times"></div>
+<div id="slotnote" class="slotnote"></div>
 <input type="hidden" id="slotTime" name="slotTime">
 <div class="err" data-for="slot"></div>
 
@@ -287,7 +289,7 @@ var t0=new Date(),t1=new Date();t1.setDate(t1.getDate()+60);sd.min=iso(t0);sd.ma
 function note(t){sl.innerHTML='';var p=document.createElement('span');p.className='none';p.textContent=t;sl.appendChild(p)}
 var seq=0;
 function loadSlots(){
- st.value='';
+ st.value='';var sn0=document.getElementById('slotnote');if(sn0)sn0.textContent='';
  if(!pk.value||!sd.value){note(pk.value?'Pick a date to see open times.':'Choose a package, then a date.');return}
  var my=++seq;note('Checking open times...');
  fetch('/api/availability?package='+encodeURIComponent(pk.value)+'&date='+sd.value)
@@ -298,8 +300,12 @@ function loadSlots(){
   if(x.j.closed){note('We are closed that day. Please pick another date.');return}
   if(!x.j.slots.length){note('No open times that day for this package. Please try another date.');return}
   sl.innerHTML='';
+  var avail=0;
   x.j.slots.forEach(function(s){
-   var b=document.createElement('button');b.type='button';b.textContent=s.label;b.setAttribute('aria-pressed','false');
+   var b=document.createElement('button');b.type='button';b.textContent=s.label;
+   if(s.available===false){b.disabled=true;b.setAttribute('aria-label',s.label+', unavailable');sl.appendChild(b);return}
+   avail++;
+   b.setAttribute('aria-pressed','false');
    b.addEventListener('click',function(){
     sl.querySelectorAll('button').forEach(function(o){o.setAttribute('aria-pressed','false')});
     b.setAttribute('aria-pressed','true');st.value=s.time;
@@ -307,6 +313,8 @@ function loadSlots(){
    });
    sl.appendChild(b);
   });
+  var sn=document.getElementById('slotnote');
+  sn.textContent=avail?(x.j.weather?'Greyed-out times are unavailable. Some may be unavailable because of the forecast.':'Greyed-out times are unavailable.'):'No open times that day for this package. Please try another date.';
  })
  .catch(function(){if(my===seq)note('Could not load times. Please call (385) 223-0877.')});
 }

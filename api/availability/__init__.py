@@ -5,7 +5,7 @@ from datetime import datetime
 
 import azure.functions as func
 
-from shared import db, schedule
+from shared import db, schedule, weather
 
 
 def _resp(status, body):
@@ -31,5 +31,9 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     except Exception:
         logging.exception("availability failed")
         return _resp(500, {"error": "Could not load times. Please call (385) 223-0877."})
-    slots = schedule.free_slots(package, day, busy)
-    return _resp(200, {"closed": False, "slots": [{"time": s.strftime("%H:%M"), "label": schedule.label(s)} for s in slots]})
+    all_slots = schedule.slots(package, day, busy)
+    # was any otherwise-open time lost to the forecast? (only then do we mention weather)
+    no_weather = {s for s, ok in schedule.slots(package, day, busy, too_cold=lambda _s: False) if ok}
+    weather_hit = any(s in no_weather and not ok for s, ok in all_slots)
+    return _resp(200, {"closed": False, "weather": weather_hit, "slots": [
+        {"time": s.strftime("%H:%M"), "label": schedule.label(s), "available": ok} for s, ok in all_slots]})

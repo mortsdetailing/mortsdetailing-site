@@ -31,9 +31,13 @@ def now_local():
     return datetime.now(TZ).replace(tzinfo=None)
 
 
-def free_slots(package, day, busy, now=None):
-    """Start times (datetimes) on `day` that fit `package`.
+def slots(package, day, busy, now=None, too_cold=None):
+    """Every start time on `day` that fits `package`, as (start, available).
+    A time is unavailable if it is too soon, overlaps a booking (plus buffer), or the forecast is too cold.
     busy = list of (start, block_end) naive datetimes already taken, block_end includes buffer."""
+    if too_cold is None:
+        from shared import weather
+        too_cold = weather.too_cold
     now = now or now_local()
     if package not in DURATION:
         return []
@@ -50,10 +54,14 @@ def free_slots(package, day, busy, now=None):
     midnight = datetime(day.year, day.month, day.day)
     while minute + DURATION[package] <= hours[1]:
         start = midnight + timedelta(minutes=minute)
-        if start >= earliest and not any(start < b_end and start + block > b_start for b_start, b_end in busy):
-            out.append(start)
+        ok = start >= earliest and not any(start < b_end and start + block > b_start for b_start, b_end in busy)
+        out.append((start, ok and not too_cold(start)))
         minute += STEP
     return out
+
+
+def free_slots(package, day, busy, now=None, too_cold=None):
+    return [s for s, ok in slots(package, day, busy, now, too_cold) if ok]
 
 
 def label(dt):
