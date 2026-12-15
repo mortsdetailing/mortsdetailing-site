@@ -261,7 +261,9 @@ function show(d){
  $('showall').onclick=function(){selected=null;renderBookings()};
  renderBookings();
 }
-function reload(){return fetch('/api/me',{headers:hdrs()}).then(function(r){if(r.status===401)setTok('');return r.ok?r.json():null}).then(function(d){if(d)show(d)}).catch(function(){})}
+var NEXT=new URLSearchParams(location.search);
+function maybeNext(d){if(d&&d.customer&&NEXT.get('next')==='book'){var p=NEXT.get('package');location.href='/book'+(p?'?package='+encodeURIComponent(p):'');return true}return false}
+function reload(){return fetch('/api/me',{headers:hdrs()}).then(function(r){if(r.status===401)setTok('');return r.ok?r.json():null}).then(function(d){if(d&&maybeNext(d))return;if(d)show(d)}).catch(function(){})}
 reload();
 $('addtoggle').addEventListener('click',function(){var f=$('vf');f.style.display=f.style.display==='none'?'block':'none'});
 function vmsg(t,c){var m=$('vmsg');m.className='msg '+(c||'');m.textContent=t}

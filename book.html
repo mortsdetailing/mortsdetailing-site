@@ -105,6 +105,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 
 .bk{max-width:720px}
 .bk label{display:block;font-weight:700;margin:18px 0 6px;font-size:15px}
+.acctbox{background:#eef2fc;border:1px solid #d5def5;border-radius:10px;padding:14px 16px;margin:0 0 18px}.acctbox a,.acctbox button.link{color:#2f55c9;font:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}.acctbox select{margin-top:8px}
 .slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:20px}.slots .none{color:#5a6a95;font-size:.95rem}.slots button{font:inherit;font-weight:600;padding:9px 14px;border:1px solid #b9c4e4;border-radius:6px;background:#fff;color:#0b1f4f;cursor:pointer}.slots button[aria-pressed=true]{background:#0b1f4f;color:#fff;border-color:#0b1f4f}
 .bk input[type=text],.bk input[type=email],.bk input[type=tel],.bk input[type=date],.bk select,.bk textarea{width:100%;font:inherit;padding:12px;border:1px solid #b9c4e4;border-radius:6px;background:#fff;color:#0b1f4f}
 .bk textarea{min-height:90px}
@@ -147,6 +148,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <div class="rule"></div>
 <p>Tell us about your vehicle and the service you want. We'll confirm your appointment by phone or email.</p>
 <form id="bf" novalidate>
+<div id="acctbox" class="acctbox"></div>
 <label for="package">Package</label>
 <select id="package" name="package" required>
 <option value="">Choose a package</option>
@@ -241,6 +243,42 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 var f=document.getElementById('bf'),msg=document.getElementById('msg'),btn=document.getElementById('sendbtn');
 var pk=document.getElementById('package'),aw=document.getElementById('addrwrap');
 var q=new URLSearchParams(location.search).get('package');if(q){pk.value=q}
+
+var KEY='morts_session';
+function tok(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
+function authHdr(){var h={'Content-Type':'application/json'},t=tok();if(t)h['X-Session']=t;return h}
+var ab=document.getElementById('acctbox');
+function setv(id,v){var e=document.getElementById(id);if(e)e.value=v==null?'':v}
+function guestBox(){
+ ab.textContent='';
+ var a=document.createElement('a');a.textContent='Sign in or create an account';
+ a.href='/account';a.addEventListener('click',function(){a.href='/account?next=book&package='+encodeURIComponent(pk.value)});
+ ab.appendChild(a);ab.appendChild(document.createTextNode(' to use your saved vehicles and see your service history. Or just fill in the form below.'));
+}
+function userBox(d){
+ ab.textContent='';
+ var t=document.createElement('div');t.textContent='Booking as '+d.customer.FullName+' ('+d.customer.Email+') ';
+ var so=document.createElement('button');so.type='button';so.className='link';so.textContent='Sign out';
+ so.addEventListener('click',function(){fetch('/api/logout',{method:'POST',headers:authHdr(),body:'{}'}).catch(function(){}).then(function(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()})});
+ t.appendChild(so);ab.appendChild(t);
+ setv('fullName',d.customer.FullName);setv('phone',d.customer.Phone);setv('email',d.customer.Email);
+ document.getElementById('email').readOnly=true;
+ if(d.vehicles.length){
+  var sel=document.createElement('select');sel.setAttribute('aria-label','Saved vehicle');
+  var o=document.createElement('option');o.value='';o.textContent='Choose one of your saved vehicles...';sel.appendChild(o);
+  d.vehicles.forEach(function(v,i){var op=document.createElement('option');op.value=i;op.textContent=[v.ModelYear,v.Make,v.Model,v.Trim].filter(Boolean).join(' ')||'Vehicle';sel.appendChild(op)});
+  sel.addEventListener('change',function(){
+   if(sel.value==='')return;var v=d.vehicles[+sel.value];
+   setv('vin',v.Vin);setv('vehicleYear',v.Vin?'':v.ModelYear);setv('vehicleMake',v.Vin?'':v.Make);setv('vehicleModel',v.Vin?'':v.Model);
+   f.elements.carbonCeramic.checked=!!v.HasCarbonCeramicBrakes;f.elements.matteOrSatin.checked=!!v.HasMatteOrSatinPaint;
+   f.elements.ppfOrWrap.checked=!!v.HasPpfOrWrap;f.elements.existingCeramic.checked=!!v.HasExistingCeramic;
+  });
+  ab.appendChild(sel);
+ }
+}
+guestBox();
+function loadUser(){if(!tok())return;fetch('/api/me',{headers:authHdr()}).then(function(r){if(r.status===401){try{localStorage.removeItem(KEY)}catch(e){}}return r.ok?r.json():null}).then(function(d){if(d&&d.customer)userBox(d)}).catch(function(){})}
+loadUser();
 var sd=document.getElementById('slotDate'),st=document.getElementById('slotTime'),sl=document.getElementById('slots');
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 var t0=new Date(),t1=new Date();t1.setDate(t1.getDate()+60);sd.min=iso(t0);sd.max=iso(t1);
@@ -280,10 +318,10 @@ f.addEventListener('submit',function(ev){
  ['carbonCeramic','matteOrSatin','ppfOrWrap','existingCeramic'].forEach(function(k){d[k]=f.elements[k].checked});
  d.vin=(d.vin||'').toUpperCase().replace(/\s/g,'');
  btn.disabled=true;btn.textContent='Sending...';
- fetch('/api/booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+ d.email=document.getElementById('email').value;fetch('/api/booking',{method:'POST',headers:authHdr(),body:JSON.stringify(d)})
  .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
  .then(function(x){
-  if(x.ok){f.reset();sync();loadSlots();msg.className='ok';msg.textContent='Thank you! We received your request'+(x.j.vehicle?' for your '+x.j.vehicle:'')+'. We will contact you to confirm.'}
+  if(x.ok){f.reset();sync();loadSlots();loadUser();msg.className='ok';msg.textContent='Thank you! We received your request'+(x.j.vehicle?' for your '+x.j.vehicle:'')+'. We will contact you to confirm.'}
   else{msg.className='bad';msg.textContent=x.j.error||'Something went wrong.';
    if(x.j.refresh)loadSlots();var fl=x.j.fields||{};Object.keys(fl).forEach(function(k){var e=document.querySelector('.err[data-for="'+k+'"]');if(e)e.textContent=fl[k]})}
  })

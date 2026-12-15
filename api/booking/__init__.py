@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 import azure.functions as func
 import pymssql
 
-from shared import mail, schedule
+from shared import auth, mail, schedule
 from shared.vin import decode_vin
 
 PACKAGES = {
@@ -42,6 +42,25 @@ def _clean(value, limit):
     return value[:limit]
 
 
+def _account(token):
+    """The signed-in customer for this session token, or None."""
+    try:
+        conn = pymssql.connect(
+            server=os.environ["SQL_SERVER"], user=os.environ["SQL_USER"],
+            password=os.environ["SQL_PASSWORD"], database=os.environ["SQL_DATABASE"],
+            login_timeout=20, timeout=20)
+        try:
+            cur = conn.cursor()
+            cur.execute("EXEC dbo.usp_GetAccount @TokenHash=%s", (auth.hash_token(token),))
+            row = cur.fetchone()  # CustomerId, FullName, Email, Phone
+        finally:
+            conn.close()
+        return {"name": row[1] or "", "email": row[2], "phone": row[3] or ""} if row and row[0] else None
+    except Exception:
+        logging.warning("account lookup failed", exc_info=True)
+        return None
+
+
 def main(req: func.HttpRequest) -> func.HttpResponse:
     try:
         data = req.get_json()
@@ -62,6 +81,14 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     is_mobile = bool(data.get("isMobile")) or package.startswith("Mobile")
     address = _clean(data.get("address"), 300)
     notes = _clean(data.get("notes"), 1000)
+
+    token = auth.cookie_value(req)
+    if token:  # signed in: the booking belongs to that account, whatever the form says
+        acct = _account(token)
+        if acct:
+            email = acct["email"]
+            name = name or acct["name"]
+            phone = phone or acct["phone"]
 
     errors = {}
     if len(name) < 2:
