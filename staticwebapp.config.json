@@ -55,6 +55,10 @@
     {
       "route": "/vehicles",
       "rewrite": "/vehicles.html"
+    },
+    {
+      "route": "/addons",
+      "rewrite": "/addons.html"
     }
   ],
   "platform": {

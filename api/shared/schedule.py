@@ -16,6 +16,7 @@ _BASE = {
     "Exterior - Standard": 60, "Exterior - Premium": 90, "Exterior - Executive": 180,
     "Protection - Ceramic Coating Consumer": 480, "Protection - Ceramic Coating Professional": 480,
     "Protection - Paint Correction": 150,
+    "Add-on - Headlight Restoration": 90, "Add-on - Engine Bay Cleaning": 60, "Add-on - Faded Trim Restoration": 60,
 }
 DURATION = dict(_BASE)
 for _k, _v in _BASE.items():

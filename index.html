@@ -104,6 +104,24 @@ footer p{margin:0}
 body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{color:var(--soft)}.navcta.on{color:#fff}main{min-height:60vh}
 video.herovid{display:block;margin:0 auto 30px;width:100%;max-width:720px;border-radius:14px;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .sndbtn{display:block;margin:-14px auto 26px;background:transparent;color:#fff;border:2px solid #fff;border-radius:6px;padding:8px 18px;font:600 14px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}.sndbtn:hover{background:#fff;color:var(--navy)}
+
+.vband{background:#050f2e;position:relative;overflow:hidden}
+.vband::before{content:'';position:absolute;inset:-40px;background:url(morts-intro-poster.jpg) center/cover;filter:blur(30px) brightness(.5)}
+.vstage{position:relative;z-index:1;margin:0 auto;width:min(100%,640px,calc(80vh*.8889));aspect-ratio:8/9;background:#000}
+.vstage video{display:block;width:100%;height:100%;object-fit:cover}
+.splash{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#1c3a9a 0%,#0b1f4f 55%,#050f2e 100%);transition:opacity .7s ease,visibility .7s}
+.splash img{width:min(420px,70%);height:auto;animation:pop .9s ease both}
+.splash.gone{opacity:0;visibility:hidden}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.splash,.splash img{transition:none;animation:none}}
+.hero{padding:56px 0 64px}
+.hero h1{margin-top:0}
+#reviews{background:#fff}
+.rsum{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px;font-size:18px}
+.stars{color:#f5b301;letter-spacing:2px;font-size:22px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:26px}
+.rcard{border:2px solid #d5def5;border-radius:14px;padding:20px;background:#f7f9ff}
+.rcard p{margin:10px 0 12px}.rcard .who{font-weight:700}.rcard .when{color:#44506f;font-size:14px}
 </style>
 <link rel="stylesheet" href="menu.css">
 </head>
@@ -118,6 +136,7 @@ video.herovid{display:block;margin:0 auto 30px;width:100%;max-width:720px;border
 <div class="ddmenu" role="menu"><a role="menuitem" href="/services">All Services</a><a role="menuitem" href="/services/interior">Interior</a><a role="menuitem" href="/services/exterior">Exterior</a><a role="menuitem" href="/services/protection">Protection &amp; Correction</a></div></div>
 <div class="dd" data-base="/mobile"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">Mobile <span class="car" aria-hidden="true"></span></button>
 <div class="ddmenu" role="menu"><a role="menuitem" href="/mobile">All Mobile Services</a><a role="menuitem" href="/mobile/interior">Interior</a><a role="menuitem" href="/mobile/exterior">Exterior</a></div></div>
+<a href="/addons">Add Ons</a>
 <a href="/about">About</a>
 <a href="/contact">Contact</a>
 <div class="dd" data-base="/account" data-also="/profile,/vehicles"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">My Account <span class="car" aria-hidden="true"></span></button>
@@ -128,22 +147,37 @@ video.herovid{display:block;margin:0 auto 30px;width:100%;max-width:720px;border
 </header>
 
 <main id="top">
+<div class="vband" id="vband">
+<div class="vstage">
+<video id="hv" muted playsinline preload="auto" poster="morts-intro-poster.jpg" aria-label="MortsDetailing intro video">
+<source src="morts-intro.mp4" type="video/mp4">
+</video>
+<div class="splash" id="splash" aria-hidden="true"><img src="logo.png" alt="" width="900" height="617"></div>
+</div>
+</div>
+<noscript><style>.splash{display:none}</style></noscript>
+
 <div class="hero">
 <div class="wrap">
-<img class="herologo" src="logo.png" alt="MortsDetailing logo" width="900" height="617">
 <h1>Revitalize Your Ride</h1>
 <p>Transform your vehicle with our expert auto detailing services in Provo, Utah.</p>
-<video id="hv" class="herovid" controls autoplay muted playsinline preload="auto" poster="intro-poster.jpg">
-<source src="Intro.mp4" type="video/mp4">
-Your browser does not support video playback.
-</video>
-<button id="snd" type="button" class="sndbtn" hidden>&#128266; Tap for sound</button>
 <div class="row">
 <a class="btn" href="/services">Book Now</a>
 <a class="btn ghost" href="tel:+13852230877">Call (385) 223-0877</a>
 </div>
 </div>
 </div>
+
+<section id="reviews" hidden>
+<div class="wrap">
+<div class="label">Reviews</div>
+<h2>What Customers Say</h2>
+<div class="rule"></div>
+<div class="rsum" id="rsum"></div>
+<div class="rgrid" id="rgrid"></div>
+<p><a class="btn" id="rall" href="#" rel="noopener" target="_blank">See all reviews on Google</a> <a class="btn ghost" id="rwrite" href="#" rel="noopener" target="_blank" style="margin-left:8px;color:var(--royal);border-color:var(--royal)">Write a review</a></p>
+</div>
+</section>
 
 </main>
 
@@ -163,12 +197,26 @@ Your browser does not support video playback.
 </div>
 </footer>
 <script>
-(function(){var v=document.getElementById('hv'),b=document.getElementById('snd');if(!v)return;
-function on(){v.muted=false;v.volume=1;b.hidden=true;['click','keydown','touchstart','scroll'].forEach(function(e){window.removeEventListener(e,on)})}
-v.muted=false;var p=v.play();
-if(p&&p.catch){p.catch(function(){v.muted=true;v.play().catch(function(){});b.hidden=false;
-['click','keydown','touchstart'].forEach(function(e){window.addEventListener(e,on,{once:true})})})}
-b.addEventListener('click',on);
+(function(){
+var v=document.getElementById('hv'),sp=document.getElementById('splash');
+function start(){sp.classList.add('gone');v.muted=false;v.volume=1;var p=v.play();
+ if(p&&p.catch){p.catch(function(){v.muted=true;v.play().catch(function(){});
+  ['click','touchstart','keydown'].forEach(function(e){window.addEventListener(e,function u(){v.muted=false;window.removeEventListener(e,u)},{once:true})})})}}
+var ms=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?200:1600;
+setTimeout(start,ms);
+})();
+(function(){
+var sec=document.getElementById('reviews');if(!sec)return;
+fetch('/api/reviews').then(function(r){return r.ok?r.json():null}).then(function(d){
+ if(!d||!d.reviews||!d.reviews.length)return;
+ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+ function stars(n){return '\u2605'.repeat(n)+'\u2606'.repeat(5-n)}
+ var sum=document.getElementById('rsum');
+ if(d.rating){sum.appendChild(el('span','stars',stars(Math.round(d.rating))));sum.appendChild(el('span',null,d.rating.toFixed(1)+' on Google'+(d.count?' ('+d.count+' reviews)':'')))}
+ var g=document.getElementById('rgrid');
+ d.reviews.forEach(function(v){var c=el('div','rcard');c.appendChild(el('div','stars',stars(v.rating)));c.appendChild(el('p',null,'\u201c'+v.text+'\u201d'));c.appendChild(el('div','who',v.author));if(v.when)c.appendChild(el('div','when',v.when));g.appendChild(c)});
+ document.getElementById('rall').href=d.url;document.getElementById('rwrite').href=d.writeUrl;
+ sec.hidden=false}).catch(function(){});
 })();
 </script>
 <script src="menu.js" defer></script>

@@ -25,6 +25,7 @@ PACKAGES = {
     "Exterior - Standard", "Exterior - Premium", "Exterior - Executive",
     "Protection - Ceramic Coating Consumer", "Protection - Ceramic Coating Professional",
     "Protection - Paint Correction",
+    "Add-on - Headlight Restoration", "Add-on - Engine Bay Cleaning", "Add-on - Faded Trim Restoration",
     "Mobile Interior - Standard", "Mobile Interior - Premium", "Mobile Interior - Executive",
     "Mobile Exterior - Standard", "Mobile Exterior - Premium", "Mobile Exterior - Executive",
 }
