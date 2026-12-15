@@ -27,6 +27,10 @@
     {
       "route": "/account",
       "rewrite": "/account.html"
+    },
+    {
+      "route": "/profile",
+      "rewrite": "/profile.html"
     }
   ],
   "platform": {

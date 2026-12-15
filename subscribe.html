@@ -103,6 +103,7 @@ footer p{margin:0}
 
 body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{color:var(--soft)}.navcta.on{color:#fff}main{min-height:60vh}
 </style>
+<link rel="stylesheet" href="menu.css">
 </head>
 <body>
 
@@ -115,7 +116,8 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <a href="/mobile">Mobile</a>
 <a href="/about">About</a>
 <a href="/contact">Contact</a>
-<a href="/account">My Account</a>
+<div class="dd"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">My Account <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/account" id="ddIn">Sign in</a><a role="menuitem" href="/profile">Profile</a></div></div>
 <a class="navcta on" href="/subscribe" aria-current="page">Subscribe</a>
 </nav>
 </div>
@@ -148,5 +150,6 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <p>Copyright &copy; 2026 mortsdetailing - All Rights Reserved.</p>
 </div>
 </footer>
+<script src="menu.js" defer></script>
 </body>
 </html>

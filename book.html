@@ -122,6 +122,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 #msg.bad{display:block;background:#fdecea;color:#7f1d1d}
 @media(max-width:760px){.bk .row{grid-template-columns:minmax(0,1fr)}}
 </style>
+<link rel="stylesheet" href="menu.css">
 </head>
 <body>
 
@@ -134,7 +135,8 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <a href="/mobile">Mobile</a>
 <a href="/about">About</a>
 <a href="/contact">Contact</a>
-<a href="/account">My Account</a>
+<div class="dd"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">My Account <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/account" id="ddIn">Sign in</a><a role="menuitem" href="/profile">Profile</a></div></div>
 <a class="navcta" href="/subscribe">Subscribe</a>
 </nav>
 </div>
@@ -330,5 +332,6 @@ f.addEventListener('submit',function(ev){
 });
 })();
 </script>
+<script src="menu.js" defer></script>
 </body>
 </html>

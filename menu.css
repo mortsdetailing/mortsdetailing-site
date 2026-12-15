@@ -1,0 +1,14 @@
+/* My Account dropdown */
+.dd{position:relative;display:flex;align-items:center}
+.ddbtn{font:inherit;font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase;padding:10px 0;color:inherit;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.ddbtn:hover,.dd.open .ddbtn{color:var(--soft)}
+.ddbtn.on{color:var(--soft)}
+.ddbtn .car{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .25s ease}
+.dd.open .car{transform:rotate(-135deg) translate(-2px,0)}
+.ddmenu{position:absolute;top:100%;left:0;min-width:190px;background:var(--deep);border:1px solid rgba(255,255,255,.14);border-radius:12px;box-shadow:0 14px 32px rgba(0,0,0,.35);padding:6px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .22s ease,transform .22s ease,visibility 0s linear .22s;z-index:30}
+.ddmenu a,.ddmenu button{display:block;width:100%;text-align:left;font:inherit;font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:none;border:0;padding:12px 14px;border-radius:8px;text-decoration:none;cursor:pointer}
+.ddmenu a:hover,.ddmenu button:hover,.ddmenu a:focus-visible,.ddmenu button:focus-visible{background:rgba(127,156,240,.18);color:var(--soft);outline:none}
+.dd.open .ddmenu{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .22s ease,visibility 0s}
+@media(hover:hover){.dd:hover .ddmenu{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .22s ease,visibility 0s}.dd:hover .car{transform:rotate(-135deg) translate(-2px,0)}.dd:hover .ddbtn{color:var(--soft)}}
+@media(prefers-reduced-motion:reduce){.ddmenu,.ddbtn .car{transition:none}}
+@media(max-width:760px){.ddmenu{left:auto;right:0}}

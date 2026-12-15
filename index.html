@@ -105,6 +105,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 video.herovid{display:block;margin:0 auto 30px;width:100%;max-width:720px;border-radius:14px;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .sndbtn{display:block;margin:-14px auto 26px;background:transparent;color:#fff;border:2px solid #fff;border-radius:6px;padding:8px 18px;font:600 14px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}.sndbtn:hover{background:#fff;color:var(--navy)}
 </style>
+<link rel="stylesheet" href="menu.css">
 </head>
 <body>
 
@@ -117,7 +118,8 @@ video.herovid{display:block;margin:0 auto 30px;width:100%;max-width:720px;border
 <a href="/mobile">Mobile</a>
 <a href="/about">About</a>
 <a href="/contact">Contact</a>
-<a href="/account">My Account</a>
+<div class="dd"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">My Account <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/account" id="ddIn">Sign in</a><a role="menuitem" href="/profile">Profile</a></div></div>
 <a class="navcta" href="/subscribe">Subscribe</a>
 </nav>
 </div>
@@ -167,5 +169,6 @@ if(p&&p.catch){p.catch(function(){v.muted=true;v.play().catch(function(){});b.hi
 b.addEventListener('click',on);
 })();
 </script>
+<script src="menu.js" defer></script>
 </body>
 </html>
