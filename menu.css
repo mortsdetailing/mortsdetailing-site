@@ -48,6 +48,7 @@
 
 .blink{display:inline-block;line-height:0;border-radius:12px;transition:transform .2s,box-shadow .2s}.blink:hover,.blink:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(11,26,74,.18)}.blink .blogo.big{cursor:pointer}
 
+.sizepick{display:flex;align-items:center;gap:12px;margin:10px 0 22px;flex-wrap:wrap}.sizepick label{font-weight:700;color:#0b1a4a}.sizepick select{padding:10px 14px;border:2px solid #d5def5;border-radius:10px;font:inherit;background:#fff}
 .sizenote{max-width:760px;font-size:15px;color:#44506f;margin:8px 0 18px}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;max-width:1000px;margin:22px 0}
 .plan{background:#fff;border:2px solid #d5def5;border-radius:14px;padding:24px;text-align:center}

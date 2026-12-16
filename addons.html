@@ -157,7 +157,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <div class="label">What we do</div>
 <h2>Add Ons</h2>
 <div class="rule"></div>
-<p class="sizenote">Prices shown are for a sedan. Small SUV (2-row) +20%, Large SUV (3-row) +40%, Truck +55%, Van +60%. Larger vehicles also need extra time.</p>
+<div class="sizepick"><label for="szsel">Vehicle size</label><select id="szsel"><option>Sedan</option><option>Small SUV (2-row)</option><option>Large SUV (3-row)</option><option>Truck</option><option>Van</option></select></div>
 
 <p style="max-width:620px">Add any of these to a detail, or book one on its own.</p>
 <div class="plist">
@@ -190,5 +190,6 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 </div>
 </footer>
 <script src="/menu.js" defer></script>
+<script src="/sizes.js" defer></script>
 </body>
 </html>
