@@ -122,6 +122,60 @@ video.herovid{display:block;margin:0 auto 30px;width:100%;max-width:720px;border
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:26px}
 .rcard{border:2px solid #d5def5;border-radius:14px;padding:20px;background:#f7f9ff}
 .rcard p{margin:10px 0 12px}.rcard .who{font-weight:700}.rcard .when{color:#44506f;font-size:14px}
+
+/* ---- flashy home ---- */
+@keyframes sheen{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(220%) skewX(-20deg)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.hero h1{background:linear-gradient(90deg,#fff 0%,#bcd0ff 45%,#fff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#fff}
+.hero .btn{position:relative;overflow:hidden}
+.hero .btn:not(.ghost)::after{content:"";position:absolute;top:0;left:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:sheen 3.4s ease-in-out infinite}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+.trust{background:linear-gradient(90deg,#07163a,#0b1f4f,#07163a);color:#fff;padding:22px 0}
+.trust .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.tr{display:flex;align-items:center;gap:14px}
+.tr svg{flex:none;width:44px;height:44px;padding:9px;border-radius:12px;background:rgba(127,156,240,.18);color:#9db4ff;box-sizing:border-box}
+.tr b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+.tr span{font-size:14px;color:#b6c4ee}
+.sx{padding:70px 0}
+.sx.alt{background:var(--ice)}
+.sx h2{margin:6px 0 0}
+.tiles5{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-top:30px}
+.tl{position:relative;display:block;text-decoration:none;color:#fff;border-radius:18px;padding:26px 22px 24px;overflow:hidden;background:linear-gradient(150deg,#0b1f4f 0%,#1f3fa8 60%,#4169e1 100%);box-shadow:0 8px 22px rgba(11,31,79,.22);transition:transform .25s,box-shadow .25s}
+.tl::before{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 70%)}
+.tl:hover,.tl:focus-visible{transform:translateY(-6px);box-shadow:0 16px 34px rgba(65,105,225,.38)}
+.tl svg{width:54px;height:54px;color:#fff;margin-bottom:14px;animation:floaty 4s ease-in-out infinite}
+.tl h3{font-size:28px;letter-spacing:.04em;margin:0 0 6px;color:#fff}
+.tl p{margin:0 0 14px;color:#d6e0ff;font-size:15px}
+.tl .go{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:#fff}
+.pl3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:28px;max-width:900px}
+.pc{background:#fff;border:2px solid #d5def5;border-radius:16px;padding:22px;text-align:center;transition:transform .25s,border-color .25s}
+.pc:hover{transform:translateY(-5px);border-color:var(--royal)}
+.pc.best{border-color:var(--royal);box-shadow:0 8px 24px rgba(65,105,225,.2)}
+.pc h3{font-size:26px;margin:0}
+.pc .big{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:64px;line-height:1;color:var(--royal)}
+.pc p{margin:6px 0 0;color:#44506f}
+.brands{background:#fff;padding:34px 0;overflow:hidden;border-top:1px solid #e1e8f8;border-bottom:1px solid #e1e8f8}
+.brands .lbl{text-align:center;margin-bottom:18px}
+.mq{display:flex;width:max-content;animation:marq 38s linear infinite}
+.brands:hover .mq{animation-play-state:paused}
+.mq a{display:flex;align-items:center;justify-content:center;width:190px;height:78px;margin:0 22px;flex:none}
+.mq img{max-width:100%;max-height:100%;object-fit:contain;filter:grayscale(1);opacity:.75;transition:filter .25s,opacity .25s,transform .25s}
+.mq a:hover img{filter:none;opacity:1;transform:scale(1.08)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.dx{border-radius:20px;padding:34px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(135deg,#07163a,#1f3fa8)}
+.dx.g2{background:linear-gradient(135deg,#1f3fa8,#4169e1 80%)}
+.dx h3{font-size:36px;color:#fff;margin:0 0 8px}
+.dx p{color:#dbe5ff;margin:0 0 18px;max-width:420px}
+.dx svg{position:absolute;right:18px;bottom:10px;width:120px;height:120px;color:rgba(255,255,255,.12)}
+.cta{background:radial-gradient(ellipse at 50% 0%,#2a4dc4 0%,#0b1f4f 60%,#07163a 100%);color:#fff;text-align:center;padding:70px 20px}
+.cta h2{color:#fff;font-size:clamp(34px,6vw,60px)}
+.cta p{max-width:620px;margin:14px auto 24px;color:#c8d6ff;font-size:18px}
+.cta .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cta .btn.ghost{color:#fff;border-color:#fff}
+.cta small{display:block;margin-top:22px;color:#9db4ff;letter-spacing:.06em}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.mq,.tl svg,.hero .btn::after{animation:none}}
 </style>
 <link rel="stylesheet" href="menu.css">
 </head>
@@ -172,6 +226,32 @@ video.herovid{display:block;margin:0 auto 30px;width:100%;max-width:720px;border
 </div>
 </div>
 
+<div class="trust"><div class="wrap">
+<div class="tr rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b>Free Re-Detail Guarantee</b><span>Not happy? We fix it free.</span></div></div>
+<div class="tr rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><b>Shop &amp; Mobile</b><span>We come to you in Utah County.</span></div></div>
+<div class="tr rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 001.8 3h10.4A2 2 0 0019 18l-5-9V3"/><path d="M7.5 15h9"/></svg><div><b>Pro-Grade Products</b><span>Koch-Chemie, Armour &amp; more.</span></div></div>
+<div class="tr rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg><div><b>Plans Save Up To 15%</b><span>Stay clean for less.</span></div></div>
+</div></div>
+<section class="sx" id="svcs"><div class="wrap">
+<div class="label rv">What we do</div><h2 class="rv">Detailing, Done Right</h2><div class="rule"></div>
+<div class="tiles5">
+<a class="tl rv" href="/services/interior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h4l1 8h5a3 3 0 013 3v5H9a3 3 0 01-3-3V8a4 4 0 011-4z"/><path d="M9 20v1M18 20v1"/></svg><h3>Interior</h3><p>Deep clean, fresh cabin, spotless surfaces.</p><span class="go">Explore &rarr;</span></a>
+<a class="tl rv" href="/services/exterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/><path d="M9 14.5a3 3 0 003 3"/></svg><h3>Exterior</h3><p>Safe hand wash, decon and gloss.</p><span class="go">Explore &rarr;</span></a>
+<a class="tl rv" href="/services/protection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg><h3>Protection</h3><p>Ceramic coatings and paint correction.</p><span class="go">Explore &rarr;</span></a>
+<a class="tl rv" href="/mobile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16V8a1 1 0 011-1h10v9M13 10h4l4 3v3h-3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><h3>Mobile</h3><p>We bring the detail to your driveway.</p><span class="go">Explore &rarr;</span></a>
+<a class="tl rv" href="/addons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><h3>Add Ons</h3><p>Headlights, engine bay, trim and more.</p><span class="go">Explore &rarr;</span></a>
+</div></div></section>
+<section class="sx alt" id="plans"><div class="wrap">
+<div class="label rv">Stay clean, save more</div><h2 class="rv">Maintenance Plans</h2><div class="rule"></div>
+<p class="rv" style="max-width:620px">The more often we visit, the more you save on every detail.</p>
+<div class="pl3">
+<div class="pc rv"><h3>Quarterly</h3><div class="big">10%</div><p>off every visit</p></div>
+<div class="pc rv"><h3>Monthly</h3><div class="big">12%</div><p>off every visit</p></div>
+<div class="pc best rv"><h3>Bi-Weekly</h3><div class="big">15%</div><p>off every visit</p></div>
+</div>
+<p class="rv" style="margin-top:26px"><a class="btn" href="/plans">See plans &amp; prices</a></p>
+</div></section>
+<section class="brands" aria-label="Brands we use"><div class="label lbl">Brands we trust</div><div class="mq"><a href="/products/armour-detail-supply" aria-label="Armour Detail Supply"><img src="/brands/armour-detail-supply.png" alt="Armour Detail Supply" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a href="/products/koch-chemie" aria-label="Koch-Chemie"><img src="/brands/koch-chemie.png" alt="Koch-Chemie" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a href="/products/labocosmetica" aria-label="Labocosmetica"><img src="/brands/labocosmetica.png" alt="Labocosmetica" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a href="/products/obsessed-garage" aria-label="Obsessed Garage"><img src="/brands/obsessed-garage.png" alt="Obsessed Garage" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a href="/products/diy-detail" aria-label="DIY Detail"><img src="/brands/diy-detail.png" alt="DIY Detail" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a href="/products/quivr" aria-label="Quivr"><img src="/brands/quivr.png" alt="Quivr" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a href="/products/adams-polishes" aria-label="Adam&#39;s Polishes"><img src="/brands/adams-polishes.png" alt="Adam&#39;s Polishes" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a href="/products/yum-cars" aria-label="Yum Cars"><img src="/brands/yum-cars.png" alt="Yum Cars" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a tabindex="-1" aria-hidden="true" href="/products/armour-detail-supply" aria-label="Armour Detail Supply"><img src="/brands/armour-detail-supply.png" alt="Armour Detail Supply" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a tabindex="-1" aria-hidden="true" href="/products/koch-chemie" aria-label="Koch-Chemie"><img src="/brands/koch-chemie.png" alt="Koch-Chemie" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a tabindex="-1" aria-hidden="true" href="/products/labocosmetica" aria-label="Labocosmetica"><img src="/brands/labocosmetica.png" alt="Labocosmetica" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a tabindex="-1" aria-hidden="true" href="/products/obsessed-garage" aria-label="Obsessed Garage"><img src="/brands/obsessed-garage.png" alt="Obsessed Garage" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a tabindex="-1" aria-hidden="true" href="/products/diy-detail" aria-label="DIY Detail"><img src="/brands/diy-detail.png" alt="DIY Detail" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a tabindex="-1" aria-hidden="true" href="/products/quivr" aria-label="Quivr"><img src="/brands/quivr.png" alt="Quivr" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a tabindex="-1" aria-hidden="true" href="/products/adams-polishes" aria-label="Adam&#39;s Polishes"><img src="/brands/adams-polishes.png" alt="Adam&#39;s Polishes" loading="lazy" onerror="this.parentNode.style.display='none'"></a><a tabindex="-1" aria-hidden="true" href="/products/yum-cars" aria-label="Yum Cars"><img src="/brands/yum-cars.png" alt="Yum Cars" loading="lazy" onerror="this.parentNode.style.display='none'"></a></div></section>
 <section id="reviews">
 <div class="wrap">
 <div class="label">Reviews</div>
@@ -183,6 +263,12 @@ video.herovid{display:block;margin:0 auto 30px;width:100%;max-width:720px;border
 <p><a class="btn" id="rwrite" href="https://g.page/r/CSiEfHrr6qwGEBM/review" rel="noopener" target="_blank">Leave a Google review</a> <a class="btn ghost" id="rall" href="#" rel="noopener" target="_blank" hidden style="margin-left:8px;color:var(--royal);border-color:var(--royal)">See all reviews on Google</a></p>
 </div>
 </section>
+<section class="sx"><div class="wrap"><div class="duo">
+<div class="dx rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><h3>Free Re-Detail Guarantee</h3><p>If we missed a spot, tell us within 48 hours and we will come back and fix it at no charge.</p><a class="btn ghost" style="color:#fff;border-color:#fff" href="/guarantee">How it works</a></div>
+<div class="dx g2 rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/></svg><h3>Give a Gift Card</h3><p>A clean car is a great gift. Choose any amount and let them pick the service.</p><a class="btn ghost" style="color:#fff;border-color:#fff" href="/gift-cards">Get a gift card</a></div>
+</div></div></section>
+<section class="cta"><h2 class="rv">Ready For A Showroom Shine?</h2><p class="rv">Book online in minutes and pick a time that works for you.</p><div class="row rv"><a class="btn" href="/book">Book Now</a><a class="btn ghost" href="tel:+13852230877">Call (385) 223-0877</a></div><small class="rv">Proudly serving Provo and all of Utah County</small></section>
+
 
 </main>
 
@@ -225,6 +311,12 @@ fetch('/api/reviews').then(function(r){return r.ok?r.json():null}).then(function
  d.reviews.forEach(function(v){var c=el('div','rcard');c.appendChild(el('div','stars',stars(v.rating)));c.appendChild(el('p',null,'\u201c'+v.text+'\u201d'));c.appendChild(el('div','who',v.author));if(v.when)c.appendChild(el('div','when',v.when));g.appendChild(c)});
  document.getElementById('rall').href=d.url;document.getElementById('rall').hidden=false;document.getElementById('rintro').hidden=true}).catch(function(){});
 })();
+</script>
+<script>
+(function(){var els=[].slice.call(document.querySelectorAll('.rv'));
+if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){var e=x.target,sib=[].indexOf.call(e.parentNode.children,e);e.style.transitionDelay=Math.min(sib,5)*70+'ms';e.classList.add('in');io.unobserve(e)}})},{threshold:.12});
+els.forEach(function(e){io.observe(e)})})();
 </script>
 <script src="menu.js" defer></script>
 </body>
