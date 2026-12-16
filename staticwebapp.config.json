@@ -99,6 +99,34 @@
     {
       "route": "/plans",
       "rewrite": "/plans.html"
+    },
+    {
+      "route": "/guarantee",
+      "rewrite": "/guarantee.html"
+    },
+    {
+      "route": "/gift-cards",
+      "rewrite": "/gift-cards.html"
+    },
+    {
+      "route": "/faq",
+      "rewrite": "/faq.html"
+    },
+    {
+      "route": "/service-areas",
+      "rewrite": "/service-areas.html"
+    },
+    {
+      "route": "/business",
+      "rewrite": "/business.html"
+    },
+    {
+      "route": "/parents",
+      "rewrite": "/parents.html"
+    },
+    {
+      "route": "/reviews",
+      "rewrite": "/reviews.html"
     }
   ],
   "platform": {

@@ -141,7 +141,8 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <a class="on" href="/plans" aria-current="page">Plans</a>
 <div class="dd" data-base="/products"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">Products Used <span class="car" aria-hidden="true"></span></button>
 <div class="ddmenu bmenu" role="menu"><a role="menuitem" href="/products"><span class="bname">All Products Used</span></a><a role="menuitem" href="/products/armour-detail-supply"><span class="blogo "><img src="/brands/armour-detail-supply.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Armour Detail Supply</span></a><a role="menuitem" href="/products/koch-chemie"><span class="blogo "><img src="/brands/koch-chemie.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Koch-Chemie</span></a><a role="menuitem" href="/products/labocosmetica"><span class="blogo "><img src="/brands/labocosmetica.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Labocosmetica</span></a><a role="menuitem" href="/products/obsessed-garage"><span class="blogo "><img src="/brands/obsessed-garage.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Obsessed Garage</span></a><a role="menuitem" href="/products/diy-detail"><span class="blogo "><img src="/brands/diy-detail.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">DIY Detail</span></a><a role="menuitem" href="/products/quivr"><span class="blogo "><img src="/brands/quivr.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Quivr</span></a><a role="menuitem" href="/products/adams-polishes"><span class="blogo "><img src="/brands/adams-polishes.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Adam&#39;s Polishes</span></a><a role="menuitem" href="/products/yum-cars"><span class="blogo "><img src="/brands/yum-cars.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Yum Cars</span></a></div></div>
-<a href="/about">About</a>
+<div class="dd" data-base="/about" data-also="/reviews,/faq,/guarantee,/gift-cards,/service-areas,/business,/parents"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">About <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/about">About Us</a><a role="menuitem" href="/reviews">Reviews</a><a role="menuitem" href="/faq">FAQ</a><a role="menuitem" href="/guarantee">Free Re-Detail Guarantee</a><a role="menuitem" href="/gift-cards">Gift Cards</a><a role="menuitem" href="/service-areas">Service Areas</a><a role="menuitem" href="/business">Businesses &amp; Fleets</a><a role="menuitem" href="/parents">For Busy Parents</a></div></div>
 <a href="/contact">Contact</a>
 <div class="dd" data-base="/account" data-also="/profile,/vehicles"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">My Account <span class="car" aria-hidden="true"></span></button>
 <div class="ddmenu" role="menu"><a role="menuitem" href="/account" id="ddIn">Sign in</a><a role="menuitem" href="/profile">Profile</a><a role="menuitem" href="/vehicles">Vehicles</a></div></div>
@@ -160,7 +161,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <div class="plans">
 <div class="plan"><h3>Quarterly</h3><div class="off"><small>Save</small>10%</div><p>One visit every 3 months.</p></div>
 <div class="plan"><h3>Monthly</h3><div class="off"><small>Save</small>12%</div><p>One visit every month.</p></div>
-<div class="plan best"><h3>Bi-Monthly</h3><div class="off"><small>Save</small>15%</div><p>Two visits a month, about every two weeks.</p></div>
+<div class="plan best"><h3>Bi-Weekly</h3><div class="off"><small>Save</small>15%</div><p>Two visits a month, about every two weeks.</p></div>
 </div>
 <div class="calc">
 <h3>See your price per visit</h3>
@@ -170,6 +171,13 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <select id="cz"><option>Sedan</option><option>Small SUV (2-row)</option><option>Large SUV (3-row)</option><option>Truck</option><option>Van</option></select>
 <div class="res" id="cr" aria-live="polite"></div>
 </div>
+<h3 class="bwhat">Plan perks</h3>
+<ul class="plans-list">
+<li><b>Priority scheduling.</b> Plan members get first pick of appointment times.</li>
+<li><b>Locked-in discount.</b> Your plan discount applies to every visit while you stay on the plan.</li>
+<li><b>Free re-detail guarantee.</b> Every visit is covered by our <a href="/guarantee">guarantee</a>.</li>
+<li><b>Easy rebooking.</b> Your vehicles and service history are saved in your account.</li>
+</ul>
 <h3 class="bwhat">How plans work</h3>
 <ul class="plans-list">
 <li>Plans apply to our Interior and Exterior services, at the shop or mobile.</li>
@@ -188,7 +196,7 @@ Object.keys(S).forEach(function(k){var o=document.createElement('option');o.text
 function m(v){return '$'+Math.round(v).toLocaleString('en-US')}
 function go(){var b=S[cs.value]*(1+P[cz.value]/100);
 cr.innerHTML='';
-[['One-time visit',b],['Quarterly (10% off)',b*.9],['Monthly (12% off)',b*.88],['Bi-Monthly (15% off)',b*.85]].forEach(function(r,i){var d=document.createElement('div');var l=document.createTextNode(r[0]+': ');var bb=document.createElement('b');bb.textContent=(i?'':'Starting at ')+m(r[1]);d.appendChild(l);d.appendChild(bb);cr.appendChild(d)})}
+[['One-time visit',b],['Quarterly (10% off)',b*.9],['Monthly (12% off)',b*.88],['Bi-Weekly (15% off)',b*.85]].forEach(function(r,i){var d=document.createElement('div');var l=document.createTextNode(r[0]+': ');var bb=document.createElement('b');bb.textContent=(i?'':'Starting at ')+m(r[1]);d.appendChild(l);d.appendChild(bb);cr.appendChild(d)})}
 cs.addEventListener('change',go);cz.addEventListener('change',go);go();
 })();
 </script>
@@ -204,6 +212,9 @@ cs.addEventListener('change',go);cz.addEventListener('change',go);go();
 <nav class="fnav" aria-label="Footer">
 <a href="/">Home</a>
 <a href="/about">About</a>
+<a href="/guarantee">Guarantee</a>
+<a href="/gift-cards">Gift Cards</a>
+<a href="/faq">FAQ</a>
 <a href="/contact">Contact</a>
 </nav>
 <p>Copyright &copy; 2026 mortsdetailing - All Rights Reserved.</p>
