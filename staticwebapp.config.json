@@ -59,6 +59,42 @@
     {
       "route": "/addons",
       "rewrite": "/addons.html"
+    },
+    {
+      "route": "/products",
+      "rewrite": "/products.html"
+    },
+    {
+      "route": "/products/armour-detail-supply",
+      "rewrite": "/products-armour-detail-supply.html"
+    },
+    {
+      "route": "/products/koch-chemie",
+      "rewrite": "/products-koch-chemie.html"
+    },
+    {
+      "route": "/products/labocosmetica",
+      "rewrite": "/products-labocosmetica.html"
+    },
+    {
+      "route": "/products/obsessed-garage",
+      "rewrite": "/products-obsessed-garage.html"
+    },
+    {
+      "route": "/products/diy-detail",
+      "rewrite": "/products-diy-detail.html"
+    },
+    {
+      "route": "/products/quivr",
+      "rewrite": "/products-quivr.html"
+    },
+    {
+      "route": "/products/adams-polishes",
+      "rewrite": "/products-adams-polishes.html"
+    },
+    {
+      "route": "/products/yum-cars",
+      "rewrite": "/products-yum-cars.html"
     }
   ],
   "platform": {

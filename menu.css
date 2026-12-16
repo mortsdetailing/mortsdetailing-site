@@ -14,3 +14,34 @@
 @media(max-width:760px){.ddmenu{left:auto;right:0}}
 
 .price small{display:block;font-family:Barlow,sans-serif;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#44506f;line-height:1;margin-bottom:2px;text-align:right}
+
+/* Products Used */
+.bmenu{min-width:280px;max-height:75vh;overflow-y:auto}
+.bmenu a{display:flex;align-items:center;gap:12px}
+.blogo{flex:none;width:58px;height:38px;border-radius:8px;background:#fff;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:3px}
+.blogo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.blogo.big{width:150px;height:84px;border:2px solid #d5def5;padding:8px;border-radius:12px}
+.bname{letter-spacing:.04em}
+.bhead{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:6px}
+.bhead h2{margin:0}
+.bintro{max-width:760px;font-size:18px}
+.bwhat{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:28px;text-transform:uppercase;margin:26px 0 12px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;max-width:1000px}
+.pcard{background:#fff;border:2px solid #d5def5;border-radius:14px;padding:20px}
+.pcard h4{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;text-transform:uppercase;margin:0 0 6px}
+.pcard p{margin:0}
+.pimg{display:block;margin:-6px -6px 14px;border-radius:10px;overflow:hidden;background:#fff}
+.pimg img{display:block;width:100%;height:200px;object-fit:contain}
+.bvisit{display:inline-block;margin-top:24px;color:#4169e1;font-weight:700;text-decoration:none;letter-spacing:.04em;text-transform:uppercase}
+.bvisit:hover{text-decoration:underline}
+.btiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:22px;max-width:1100px}
+.btile{display:block;background:#fff;border:2px solid #d5def5;border-radius:14px;padding:22px;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
+.btile:hover,.btile:focus-visible{border-color:#4169e1;transform:translateY(-2px)}
+.btile .blogo{margin-bottom:14px}
+.btile h3{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;overflow-wrap:break-word;text-transform:uppercase;margin:0 0 6px}
+.btile p{margin:0 0 12px}.btile .go{color:#4169e1;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+@media(max-width:760px){.bmenu{min-width:250px}}
+/* keep the nav on one row with the extra Products Used item */
+@media(min-width:761px){nav{gap:15px}nav a,nav .ddbtn{font-size:14px}}
+@media(min-width:761px) and (max-width:1200px){nav{gap:11px}nav a,nav .ddbtn{font-size:13px;letter-spacing:.02em}.brand img{height:54px}}
+@media(max-width:760px){.bmenu{position:static;min-width:0;width:100%;max-height:none;margin-top:6px}.dd:has(.bmenu){flex-basis:100%;display:block}}
