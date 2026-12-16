@@ -82,6 +82,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     is_mobile = bool(data.get("isMobile")) or package.startswith("Mobile")
     address = _clean(data.get("address"), 300)
     notes = _clean(data.get("notes"), 1000)
+    size = _clean(data.get("vehicleSize"), 40) or "Sedan"
 
     token = auth.cookie_value(req)
     if token:  # signed in: the booking belongs to that account, whatever the form says
@@ -111,6 +112,8 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             errors["vehicleMake"] = "Enter the make, or enter your VIN."
         if len(v_model) < 1:
             errors["vehicleModel"] = "Enter the model, or enter your VIN."
+    if size not in schedule.SIZES:
+        errors["vehicleSize"] = "Please choose your vehicle size."
     if package not in PACKAGES:
         errors["package"] = "Please choose a package."
     if is_mobile and len(address) < 8:
@@ -129,7 +132,9 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     else:  # no VIN: use exactly what the customer typed
         veh = {"year": int(v_year), "make": v_make, "model": v_model}
 
-    end = start + timedelta(minutes=schedule.DURATION[package])
+    extra = schedule.SIZES.get(size, (0, 0))[1]
+    end = start + timedelta(minutes=schedule.DURATION[package] + extra)
+    notes = f"Vehicle size: {size}" + (f" | {notes}" if notes else "")
     block_end = end + timedelta(minutes=schedule.buffer_for(package))
     pref_date, time_pref = start.date(), schedule.label(start)
 
@@ -141,7 +146,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         )
         try:
             cur = conn.cursor()
-            if start not in schedule.free_slots(package, start.date(), schedule.load_busy(cur, start.date())):
+            if start not in schedule.free_slots(package, start.date(), schedule.load_busy(cur, start.date()), size=size):
                 return _json(409, {"error": "Sorry, that time is no longer available. Please pick another.",
                                    "fields": {"slot": "That time was just taken."}, "refresh": True})
             cur.execute(
@@ -181,7 +186,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             os.environ.get("ALERT_EMAIL", "dave@mortsdetailing.com"),
             f"New booking request: {package}",
             "\n".join([
-                f"Package: {package}", f"Name: {name}", f"Phone: {phone}", f"Email: {email}",
+                f"Package: {package}", f"Vehicle size: {size}", f"Name: {name}", f"Phone: {phone}", f"Email: {email}",
                 f"Vehicle: {vehicle or 'not decoded'}" + (f" ({veh.get('trim')})" if veh.get("trim") else ""),
                 f"VIN: {vin or 'not given'}", f"Engine: {veh.get('engine') or '-'}",
                 f"Equipment: {', '.join(flags) or 'none checked'}",

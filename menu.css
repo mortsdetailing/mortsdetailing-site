@@ -43,7 +43,26 @@
 @media(max-width:760px){.bmenu{min-width:250px}}
 /* keep the nav on one row with the extra Products Used item */
 @media(min-width:761px){nav{gap:15px}nav a,nav .ddbtn{font-size:14px}}
-@media(min-width:761px) and (max-width:1200px){nav{gap:11px}nav a,nav .ddbtn{font-size:13px;letter-spacing:.02em}.brand img{height:54px}}
+@media(min-width:761px){nav{gap:11px}nav a,nav .ddbtn{font-size:13px;letter-spacing:.02em}.brand img{height:54px}}
 @media(max-width:760px){.bmenu{position:static;min-width:0;width:100%;max-height:none;margin-top:6px}.dd:has(.bmenu){flex-basis:100%;display:block}}
 
 .blink{display:inline-block;line-height:0;border-radius:12px;transition:transform .2s,box-shadow .2s}.blink:hover,.blink:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(11,26,74,.18)}.blink .blogo.big{cursor:pointer}
+
+.sizenote{max-width:760px;font-size:15px;color:#44506f;margin:8px 0 18px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;max-width:1000px;margin:22px 0}
+.plan{background:#fff;border:2px solid #d5def5;border-radius:14px;padding:24px;text-align:center}
+.plan.best{border-color:#4169e1;box-shadow:0 6px 18px rgba(65,105,225,.18)}
+.plan h3{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:30px;text-transform:uppercase;margin:0 0 4px}
+.plan .off{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:56px;line-height:1;color:#4169e1}
+.plan .off small{font-size:22px;display:block;letter-spacing:.08em;text-transform:uppercase;color:#0b1a4a}
+.plan p{margin:10px 0 0}
+.calc{max-width:760px;background:#f1f4fc;border-radius:14px;padding:22px;margin:26px 0}
+.calc h3{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:28px;text-transform:uppercase;margin:0 0 10px}
+.calc label{display:block;font-weight:600;margin:12px 0 4px}
+.calc select{width:100%;padding:12px;border:2px solid #d5def5;border-radius:10px;font:inherit;background:#fff}
+.calc .res{margin-top:16px;font-size:18px}
+.calc .res b{color:#0b1a4a}
+.plans-list{max-width:760px;padding-left:20px}
+.plans-list li{margin:6px 0}
+@media(min-width:761px) and (max-width:1000px){nav{gap:7px}nav a,nav .ddbtn{font-size:11.5px;letter-spacing:0}.brand img{height:46px}}
+@media(min-width:761px) and (max-width:860px){nav{gap:5px}nav a,nav .ddbtn{font-size:10.5px}nav .btn,nav a.btn{padding-left:9px;padding-right:9px}.brand img{height:40px}}

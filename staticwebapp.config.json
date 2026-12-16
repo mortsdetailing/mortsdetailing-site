@@ -95,6 +95,10 @@
     {
       "route": "/products/yum-cars",
       "rewrite": "/products-yum-cars.html"
+    },
+    {
+      "route": "/plans",
+      "rewrite": "/plans.html"
     }
   ],
   "platform": {

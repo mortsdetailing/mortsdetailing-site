@@ -16,6 +16,9 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     package = (req.params.get("package") or "").strip()
     if package not in schedule.DURATION:
         return _resp(400, {"error": "Choose a package first."})
+    size = (req.params.get("size") or "Sedan").strip()
+    if size not in schedule.SIZES:
+        return _resp(400, {"error": "Choose a vehicle size."})
     try:
         day = datetime.strptime(req.params.get("date") or "", "%Y-%m-%d").date()
     except ValueError:
@@ -31,9 +34,9 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     except Exception:
         logging.exception("availability failed")
         return _resp(500, {"error": "Could not load times. Please call (385) 223-0877."})
-    all_slots = schedule.slots(package, day, busy)
+    all_slots = schedule.slots(package, day, busy, size=size)
     # was any otherwise-open time lost to the forecast? (only then do we mention weather)
-    no_weather = {s for s, ok in schedule.slots(package, day, busy, too_cold=lambda _s: False) if ok}
+    no_weather = {s for s, ok in schedule.slots(package, day, busy, too_cold=lambda _s: False, size=size) if ok}
     weather_hit = any(s in no_weather and not ok for s, ok in all_slots)
     return _resp(200, {"closed": False, "weather": weather_hit, "slots": [
         {"time": s.strftime("%H:%M"), "label": schedule.label(s), "available": ok} for s, ok in all_slots]})

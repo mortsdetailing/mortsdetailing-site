@@ -113,6 +113,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 .bk .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .bk .checks label{display:flex;gap:10px;align-items:center;font-weight:500;margin:8px 0}
 .bk .checks input{width:20px;height:20px}
+.bk .est{margin-top:8px;font-weight:700;color:#0b1a4a}
 .bk .hint{font-size:14px;color:#44506f;margin-top:4px}
 .bk .err{color:#b00020;font-size:14px;margin-top:4px;min-height:0}
 .bk .hp{position:absolute;left:-9999px;height:0;overflow:hidden}
@@ -137,6 +138,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <div class="dd" data-base="/mobile"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">Mobile <span class="car" aria-hidden="true"></span></button>
 <div class="ddmenu" role="menu"><a role="menuitem" href="/mobile">All Mobile Services</a><a role="menuitem" href="/mobile/interior">Interior</a><a role="menuitem" href="/mobile/exterior">Exterior</a></div></div>
 <a href="/addons">Add Ons</a>
+<a href="/plans">Plans</a>
 <div class="dd" data-base="/products"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">Products Used <span class="car" aria-hidden="true"></span></button>
 <div class="ddmenu bmenu" role="menu"><a role="menuitem" href="/products"><span class="bname">All Products Used</span></a><a role="menuitem" href="/products/armour-detail-supply"><span class="blogo "><img src="/brands/armour-detail-supply.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Armour Detail Supply</span></a><a role="menuitem" href="/products/koch-chemie"><span class="blogo "><img src="/brands/koch-chemie.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Koch-Chemie</span></a><a role="menuitem" href="/products/labocosmetica"><span class="blogo "><img src="/brands/labocosmetica.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Labocosmetica</span></a><a role="menuitem" href="/products/obsessed-garage"><span class="blogo "><img src="/brands/obsessed-garage.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Obsessed Garage</span></a><a role="menuitem" href="/products/diy-detail"><span class="blogo "><img src="/brands/diy-detail.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">DIY Detail</span></a><a role="menuitem" href="/products/quivr"><span class="blogo "><img src="/brands/quivr.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Quivr</span></a><a role="menuitem" href="/products/adams-polishes"><span class="blogo "><img src="/brands/adams-polishes.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Adam&#39;s Polishes</span></a><a role="menuitem" href="/products/yum-cars"><span class="blogo "><img src="/brands/yum-cars.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Yum Cars</span></a></div></div>
 <a href="/about">About</a>
@@ -181,6 +183,17 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <option>Mobile Exterior - Premium</option>
 <option>Mobile Exterior - Executive</option>
 </select><div class="err" data-for="package"></div>
+<label for="vehicleSize">Vehicle size</label>
+<select id="vehicleSize" name="vehicleSize" required>
+<option value="">Choose your vehicle size</option>
+<option>Sedan</option>
+<option>Small SUV (2-row)</option>
+<option>Large SUV (3-row)</option>
+<option>Truck</option>
+<option>Van</option>
+</select><div class="err" data-for="vehicleSize"></div>
+<div class="hint">Larger vehicles take more time and product: Small SUV +20%, Large SUV +40%, Truck +55%, Van +60%.</div>
+<div id="est" class="est" aria-live="polite"></div>
 
 <label for="vin">Vehicle VIN <span style="font-weight:500">(recommended)</span></label>
 <input type="text" id="vin" name="vin" maxlength="17" autocapitalize="characters" autocomplete="off" placeholder="17 characters">
@@ -256,7 +269,10 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <script>
 (function(){
 var f=document.getElementById('bf'),msg=document.getElementById('msg'),btn=document.getElementById('sendbtn');
-var pk=document.getElementById('package'),aw=document.getElementById('addrwrap');
+var pk=document.getElementById('package'),aw=document.getElementById('addrwrap'),vs=document.getElementById('vehicleSize'),est=document.getElementById('est');
+var PRICE={'Interior - Standard':125,'Interior - Premium':250,'Interior - Executive':495,'Exterior - Standard':125,'Exterior - Premium':185,'Exterior - Executive':375,'Protection - Ceramic Coating Consumer':1495,'Protection - Ceramic Coating Professional':1895,'Protection - Paint Correction':695,'Add-on - Headlight Restoration':125,'Add-on - Engine Bay Cleaning':125,'Add-on - Faded Trim Restoration':225,'Add-on - Exhaust Tip Polishing':125,'Mobile Interior - Standard':175,'Mobile Interior - Premium':300,'Mobile Interior - Executive':545,'Mobile Exterior - Standard':175,'Mobile Exterior - Premium':235,'Mobile Exterior - Executive':425};
+var PCT={'Sedan':0,'Small SUV (2-row)':20,'Large SUV (3-row)':40,'Truck':55,'Van':60};
+function estimate(){if(!pk.value){est.textContent='';return}if(/Hard Water/.test(pk.value)){est.textContent='Price depends on how severe the spots are. We will quote you after we see your vehicle.';return}var b=PRICE[pk.value];if(!b||!vs.value){est.textContent='';return}var t=Math.round(b*(1+PCT[vs.value]/100));est.textContent='Starting at $'+t.toLocaleString('en-US')+' for your '+vs.value.toLowerCase()+'. Final price is confirmed based on condition.'}
 var q=new URLSearchParams(location.search).get('package');if(q){pk.value=q}
 
 var KEY='morts_session';
@@ -303,7 +319,7 @@ function loadSlots(){
  st.value='';var sn0=document.getElementById('slotnote');if(sn0)sn0.textContent='';
  if(!pk.value||!sd.value){note(pk.value?'Pick a date to see open times.':'Choose a package, then a date.');return}
  var my=++seq;note('Checking open times...');
- fetch('/api/availability?package='+encodeURIComponent(pk.value)+'&date='+sd.value)
+ fetch('/api/availability?package='+encodeURIComponent(pk.value)+'&size='+encodeURIComponent(vs.value||'Sedan')+'&date='+sd.value)
  .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
  .then(function(x){
   if(my!==seq)return;
@@ -330,7 +346,7 @@ function loadSlots(){
  .catch(function(){if(my===seq)note('Could not load times. Please call (385) 223-0877.')});
 }
 function sync(){aw.style.display=/^Mobile/.test(pk.value)?'block':'none'}
-pk.addEventListener('change',function(){sync();loadSlots()});sd.addEventListener('change',loadSlots);sync();loadSlots();
+pk.addEventListener('change',function(){sync();estimate();loadSlots()});vs.addEventListener('change',function(){estimate();loadSlots()});estimate();sd.addEventListener('change',loadSlots);sync();loadSlots();
 function clearErr(){document.querySelectorAll('.err').forEach(function(e){e.textContent=''});msg.className='';msg.textContent=''}
 f.addEventListener('submit',function(ev){
  ev.preventDefault();clearErr();
@@ -342,7 +358,7 @@ f.addEventListener('submit',function(ev){
  d.email=document.getElementById('email').value;fetch('/api/booking',{method:'POST',headers:authHdr(),body:JSON.stringify(d)})
  .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
  .then(function(x){
-  if(x.ok){f.reset();sync();loadSlots();loadUser();msg.className='ok';msg.textContent='Thank you! We received your request'+(x.j.vehicle?' for your '+x.j.vehicle:'')+'. We will contact you to confirm.'}
+  if(x.ok){f.reset();sync();estimate();loadSlots();loadUser();msg.className='ok';msg.textContent='Thank you! We received your request'+(x.j.vehicle?' for your '+x.j.vehicle:'')+'. We will contact you to confirm.'}
   else{msg.className='bad';msg.textContent=x.j.error||'Something went wrong.';
    if(x.j.refresh)loadSlots();var fl=x.j.fields||{};Object.keys(fl).forEach(function(k){var e=document.querySelector('.err[data-for="'+k+'"]');if(e)e.textContent=fl[k]})}
  })
