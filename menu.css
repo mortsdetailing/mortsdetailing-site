@@ -45,3 +45,5 @@
 @media(min-width:761px){nav{gap:15px}nav a,nav .ddbtn{font-size:14px}}
 @media(min-width:761px) and (max-width:1200px){nav{gap:11px}nav a,nav .ddbtn{font-size:13px;letter-spacing:.02em}.brand img{height:54px}}
 @media(max-width:760px){.bmenu{position:static;min-width:0;width:100%;max-height:none;margin-top:6px}.dd:has(.bmenu){flex-basis:100%;display:block}}
+
+.blink{display:inline-block;line-height:0;border-radius:12px;transition:transform .2s,box-shadow .2s}.blink:hover,.blink:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(11,26,74,.18)}.blink .blogo.big{cursor:pointer}
