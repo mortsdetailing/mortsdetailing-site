@@ -195,6 +195,24 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             reply_to=email or None)
     except Exception:
         logging.exception("alert email failed")
+    try:  # confirmation email to the customer, sent from booking@ when BOOKING_SENDER is set
+        if email:
+            cutoff = os.environ.get("CANCEL_CUTOFF_HOURS", "24")
+            fee = os.environ.get("CANCEL_FEE", "50")
+            lines = [f"Hi {name.split()[0] if name else 'there'},", "",
+                     "Thank you for booking with MortsDetailing. We received your request and will contact you shortly to confirm your appointment.", "",
+                     f"Service: {package}", f"Vehicle: {vehicle or 'to be confirmed'} ({size})",
+                     f"Requested time: {start:%A, %B %d, %Y} at {time_pref}"]
+            if address:
+                lines.append(f"Mobile service address: {address}")
+            lines += ["", f"Cancellations are free up to {cutoff} hours before your appointment. After that, a ${fee} fee applies.",
+                      "Questions or changes? Reply to this email or call (385) 223-0877.", "",
+                      "MortsDetailing", "2898 West 880 North, Provo, Utah 84601", "mortsdetailing.com"]
+            mail.send_email(email, "We received your MortsDetailing booking request", "\n".join(lines),
+                            reply_to="booking@mortsdetailing.com",
+                            sender=os.environ.get("BOOKING_SENDER") or None)
+    except Exception:
+        logging.exception("customer confirmation email failed")
     try:  # optional text message to the owner (only if SMS_FROM and SMS_TO are set)
         sms.send_owner_text(f"New MortsDetailing booking: {package} ({size}), {start:%a %b %d} {time_pref}. {name} {phone}")
     except Exception:
