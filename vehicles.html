@@ -176,7 +176,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <div id="histwrap" style="display:none">
 <h3 id="hist">Service history</h3><button class="link" type="button" id="showall" style="margin:0 0 10px">Hide services</button>
 <div id="bks"></div>
-<p class="hint" style="font-size:14px;color:#44506f">Cancel free up to 24 hours before your service. Within 24 hours, a $50 cancellation fee applies.</p>
+<p class="hint" style="font-size:14px;color:#44506f">Cancel or reschedule free up to 24 hours before your service. Within 24 hours, a $50 fee applies.</p>
 </div>
 <p style="margin-top:28px"><a class="btn" href="/book">Book a service</a></p>
 <button class="link" type="button" id="out">Sign out</button>
@@ -259,13 +259,51 @@ function show(d){
     c.appendChild(el('b',x.PackageName));
     c.appendChild(el('div',x.PreferredDate?fmt(x.PreferredDate)+(x.PreferredTime?' at '+x.PreferredTime:''):'Date to be confirmed'));
     c.appendChild(el('div','Status: '+x.Status));
-    if(title==='Upcoming'){var cb=el('button','Cancel booking','link rm');cb.type='button';cb.addEventListener('click',function(){
+    if(title==='Upcoming'){
+     var rs=el('button','Reschedule','link rm');rs.type='button';rs.style.marginRight='16px';
+     var rp=el('div',null,'rsp');rp.style.cssText='display:none;margin-top:12px;padding:14px;border:2px solid #d5def5;border-radius:10px;background:#f6f8ff';
+     var rl=el('label','Choose a new date');rl.style.cssText='display:block;font-weight:600;margin-bottom:4px';
+     var rd=document.createElement('input');rd.type='date';rd.style.cssText='display:block;margin-bottom:10px;padding:8px;font:inherit';
+     var t0=new Date(),t1=new Date(t0.getTime()+60*864e5);
+     function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+     rd.min=iso(t0);rd.max=iso(t1);
+     var rtl=el('label','Choose a new time');rtl.style.cssText='display:block;font-weight:600;margin-bottom:4px';
+     var rt=document.createElement('select');rt.style.cssText='display:block;margin-bottom:10px;padding:8px;font:inherit;min-width:180px';
+     var rm=el('div','');rm.style.cssText='margin:6px 0;font-size:15px';rm.setAttribute('role','status');
+     var rc=el('button','Confirm new time','btn');rc.type='button';rc.disabled=true;
+     var rx=el('button','Close','link rm');rx.type='button';rx.style.marginLeft='14px';
+     [rl,rd,rtl,rt,rm,rc,rx].forEach(function(n){rp.appendChild(n)});
+     function slots(){
+      rt.textContent='';rc.disabled=true;rm.textContent='';if(!rd.value)return;
+      rm.textContent='Loading times...';
+      post('/api/reschedule',{action:'slots',bookingId:x.BookingId,date:rd.value}).then(function(r){
+       rm.textContent='';
+       if(!r.ok){rm.textContent=(r.j&&r.j.error)||'Could not load times. Please call (385) 223-0877.';return}
+       var open=(r.j.slots||[]).filter(function(s){return s.available});
+       if(r.j.closed){rm.textContent='We are closed that day. Please pick another date.';return}
+       if(!open.length){rm.textContent='No times are open that day. Please pick another date.';return}
+       open.forEach(function(s){var o=document.createElement('option');o.value=s.time;o.textContent=s.label;rt.appendChild(o)});
+       rc.disabled=false})}
+     rd.addEventListener('change',slots);
+     rs.addEventListener('click',function(){rp.style.display=rp.style.display==='none'?'block':'none'});
+     rx.addEventListener('click',function(){rp.style.display='none'});
+     rc.addEventListener('click',function(){
+      if(!rd.value||!rt.value)return;
+      if(!confirm('Move this appointment to '+rd.value+' at '+rt.options[rt.selectedIndex].textContent+'? Changes are free up to 24 hours before your service.'))return;
+      rc.disabled=true;
+      function go(fee){post('/api/reschedule',{bookingId:x.BookingId,slotDate:rd.value,slotTime:rt.value,acceptFee:fee}).then(function(r){
+       if(r.ok){alert('Done. Your new time is '+r.j.when+'. We will contact you to confirm.');reload();return}
+       if(r.j&&r.j.needsFee&&!fee){if(confirm(r.j.error+' Change it anyway?'))go(true);else rc.disabled=false;return}
+       rc.disabled=false;alert((r.j&&r.j.error)||'Could not reschedule.');if(r.j&&r.j.refresh)slots()})}
+      go(false)});
+     c.appendChild(rs);
+     var cb=el('button','Cancel booking','link rm');cb.type='button';cb.addEventListener('click',function(){
      if(!confirm('Cancel this booking? Cancellations are free up to 24 hours before your service.'))return;cb.disabled=true;
      function go(fee){post('/api/booking-cancel',{bookingId:x.BookingId,acceptFee:fee}).then(function(r){
       if(r.ok){reload();return}
       if(r.j&&r.j.needsFee&&!fee){if(confirm(r.j.error+' Cancel anyway?'))go(true);else cb.disabled=false;return}
       cb.disabled=false;alert((r.j&&r.j.error)||'Could not cancel.')})}
-     go(false)});c.appendChild(cb)}
+     go(false)});c.appendChild(cb);c.appendChild(rp)}
     b.appendChild(c)});
   }
   group('Upcoming',up);group('Past services',past);
