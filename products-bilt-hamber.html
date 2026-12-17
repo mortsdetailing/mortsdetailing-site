@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilt Hamber | Products Used | MortsDetailing</title>
+<meta name="description" content="Bilt Hamber products we use at MortsDetailing in Provo, Utah: Touch-Less, Trace-Less and Auto-Wheel.">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1f4f;--deep:#07163a;--royal:#4169e1;--soft:#7f9cf0;--ice:#eef2fb;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:var(--navy);background:var(--white);line-height:1.6}
+h1,h2,h3,.cond{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:10;background:var(--deep);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand svg{width:48px;height:48px}
+.brand span{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:.06em}
+.brand em{font-style:normal;color:var(--soft)}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase;padding:10px 0}
+nav a:hover{color:var(--soft)}
+.btn{display:inline-block;background:var(--royal);color:#fff;text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;letter-spacing:.1em;text-transform:uppercase;padding:14px 30px;border-radius:6px;border:2px solid var(--royal)}
+.btn:hover{background:#2f55c9;border-color:#2f55c9}
+.btn.ghost{background:transparent;border-color:#fff}
+.btn.ghost:hover{background:#fff;color:var(--navy)}
+.hero{background:radial-gradient(ellipse at 70% 20%,#1c3a9a 0%,var(--navy) 45%,var(--deep) 100%);color:#fff;text-align:center;padding:90px 0 100px}
+.hero svg{width:200px;height:200px}
+.hero h1{font-weight:800;font-size:clamp(46px,9vw,92px);letter-spacing:.04em;margin-top:18px}
+.hero p{font-size:20px;max-width:560px;margin:14px auto 30px;color:#dbe4fb}
+.hero .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+section{padding:80px 0}
+.label{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.4em;color:var(--royal);text-transform:uppercase;font-size:18px}
+h2{font-weight:800;font-size:clamp(36px,6vw,54px);margin:6px 0 14px}
+.rule{width:64px;height:4px;background:var(--royal);border-radius:2px;margin-bottom:30px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{background:var(--white);border:2px solid #d5def5;border-radius:14px;padding:28px}
+.card h3{font-weight:800;font-size:34px;margin-bottom:6px}
+.tier{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-top:1px solid #d5def5}
+.tier:first-of-type{border-top:0}
+.tier b{font-family:'Barlow Condensed',sans-serif;font-size:24px;letter-spacing:.06em;text-transform:uppercase}
+.tier small{display:block;color:#3d4a73;font-size:15px;line-height:1.4;margin-top:2px}
+.price{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:38px;color:var(--royal)}
+.alt{background:var(--ice)}
+.story{max-width:760px;font-size:18px}
+.story h3,h3.sub{font-weight:800;font-size:30px;margin:26px 0 8px}
+h3.sub{margin-top:40px}
+.story p{margin:0 0 14px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.fact{text-align:left!important}
+.fact{background:var(--navy);color:#fff;border-radius:12px;padding:20px;text-align:center}
+.fact b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:28px;margin-bottom:6px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.fact span{color:#c6d3f7;font-size:15px}
+.contact{background:var(--navy);color:#fff}
+.contact .label{color:var(--soft)}
+.contact .rule{background:var(--soft)}
+.cbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.cbox a.big{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:44px;text-decoration:none;letter-spacing:.04em}
+.social{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+.social a{display:inline-flex;width:48px;height:48px;border-radius:50%;transition:transform .15s}
+.social a:hover{transform:translateY(-3px) scale(1.06)}
+.social svg{width:48px;height:48px;display:block}
+footer{background:var(--deep);color:#aebcea;text-align:center;padding:26px 20px;font-size:14px}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--soft);outline-offset:3px}
+.colh{font-weight:800;font-size:38px;margin:0 0 14px}
+video.intro{display:block;margin:0 auto;width:100%;max-width:380px;border-radius:14px;background:#000;box-shadow:0 10px 30px rgba(11,31,79,.25)}
+.hours{border-collapse:collapse;width:100%;max-width:360px;font-size:17px}
+.hours th{text-align:left;font-weight:600;padding:6px 16px 6px 0}
+.hours td{padding:6px 0;color:#dbe4fb}
+.hours tr{border-bottom:1px solid rgba(127,156,240,.3)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.pkg{background:#fff;border:2px solid #d5def5;border-radius:14px;padding:22px;margin-bottom:18px}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px}
+.phead b{line-height:1.1;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;letter-spacing:.05em;text-transform:uppercase}
+.dur{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;letter-spacing:.12em;color:#3d4a73;text-transform:uppercase}
+.pdesc{margin:10px 0 12px;font-size:16px}
+details summary{cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;letter-spacing:.1em;text-transform:uppercase;color:var(--royal);padding:6px 0}
+details ul{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.5}
+details li{margin-bottom:6px}
+details li ul{margin-top:4px}
+.pnote{font-size:14px;color:#3d4a73;margin:12px 0 0}
+.brand img{height:62px;width:auto;display:block}
+.herologo{display:block;margin:0 auto;width:min(460px,82%);height:auto}
+.navcta{background:var(--royal);padding:10px 18px!important;border-radius:6px}
+.navcta:hover{background:#2f55c9;color:#fff!important}
+.map{margin-top:34px}
+.map iframe{display:block;width:100%;height:360px;border:0;border-radius:14px}
+footer .wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.fnav{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.fnav a{text-decoration:none;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+.fnav a:hover{color:#fff}
+footer p{margin:0}
+.pr{display:flex;align-items:center;gap:14px}
+.bookbtn{display:inline-block;background:var(--royal);color:#fff;text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;letter-spacing:.1em;text-transform:uppercase;padding:8px 18px;border-radius:6px;white-space:nowrap}
+.bookbtn:hover{background:#2f55c9}
+@media(max-width:760px){.grid2,.cbox,.facts{grid-template-columns:minmax(0,1fr)}section{padding:56px 0}nav{gap:16px}.hero{padding:60px 0 70px}}
+
+body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{color:var(--soft)}.navcta.on{color:#fff}main{min-height:60vh}
+
+.acc{border-bottom:2px solid #d5def5}
+.acc2{margin-top:10px}
+.acc .colh{margin:0}
+.acchead{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;padding:14px 4px;cursor:pointer;font:inherit;color:inherit;text-align:left;text-transform:inherit;letter-spacing:inherit}
+.acchead:hover span:first-child{color:var(--royal)}
+.acchead:focus-visible{outline:2px solid var(--royal);outline-offset:2px;border-radius:6px}
+.acchead .car{width:12px;height:12px;border-right:3px solid var(--royal);border-bottom:3px solid var(--royal);transform:rotate(45deg) translateY(-3px);transition:transform .3s ease;flex:none}
+.acc.open .acchead .car{transform:rotate(-135deg) translate(-3px,0)}
+.accbody{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s ease,visibility 0s linear .4s}
+.acc.open .accbody{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s ease,visibility 0s}
+.accin{overflow:hidden;min-height:0}
+.acc.open .accin{padding:16px 0 6px}
+@media(prefers-reduced-motion:reduce){.accbody,.acchead .car{transition:none}}
+
+.back{color:var(--royal);font-weight:600;text-decoration:none}.back:hover{text-decoration:underline}
+.plist{max-width:860px}
+.tile{display:block;background:#fff;border:2px solid #d5def5;border-radius:14px;padding:26px;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
+.tile:hover,.tile:focus-visible{border-color:var(--royal);transform:translateY(-2px)}
+.tile h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:34px;text-transform:uppercase;margin:0 0 8px}
+.tile p{margin:0 0 14px}.tile .go{color:var(--royal);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+</style>
+<link rel="stylesheet" href="/menu.css">
+</head>
+<body>
+
+<header>
+<div class="wrap">
+<a class="brand" href="/" aria-label="MortsDetailing home"><img src="/logo.png" alt="MortsDetailing" width="90" height="62"></a>
+<nav aria-label="Main">
+<a href="/">Home</a>
+<div class="dd" data-base="/services-none"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">Services <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/services">All Services</a><a role="menuitem" href="/services/interior">Interior</a><a role="menuitem" href="/services/exterior">Exterior</a><a role="menuitem" href="/services/protection">Protection &amp; Correction</a></div></div>
+<div class="dd" data-base="/mobile"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">Mobile <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/mobile">All Mobile Services</a><a role="menuitem" href="/mobile/interior">Interior</a><a role="menuitem" href="/mobile/exterior">Exterior</a></div></div>
+<a href="/addons">Add Ons</a>
+<a href="/plans">Plans</a>
+<div class="dd" data-base="/products"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">Products Used <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu bmenu" role="menu"><a role="menuitem" href="/products"><span class="bname">All Products Used</span></a><a role="menuitem" href="/products/armour-detail-supply"><span class="blogo "><img src="/brands/armour-detail-supply.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Armour Detail Supply</span></a><a role="menuitem" href="/products/koch-chemie"><span class="blogo "><img src="/brands/koch-chemie.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Koch-Chemie</span></a><a role="menuitem" href="/products/labocosmetica"><span class="blogo "><img src="/brands/labocosmetica.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Labocosmetica</span></a><a role="menuitem" href="/products/obsessed-garage"><span class="blogo "><img src="/brands/obsessed-garage.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Obsessed Garage</span></a><a role="menuitem" href="/products/diy-detail"><span class="blogo "><img src="/brands/diy-detail.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">DIY Detail</span></a><a role="menuitem" href="/products/quivr"><span class="blogo "><img src="/brands/quivr.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Quivr</span></a><a role="menuitem" href="/products/adams-polishes"><span class="blogo "><img src="/brands/adams-polishes.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Adam&#39;s Polishes</span></a><a role="menuitem" href="/products/yum-cars"><span class="blogo "><img src="/brands/yum-cars.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Yum Cars</span></a><a role="menuitem" href="/products/bilt-hamber"><span class="blogo "><img src="/brands/bilt-hamber.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><span class="bname">Bilt Hamber</span></a></div></div>
+<div class="dd" data-base="/about" data-also="/reviews,/faq,/guarantee,/gift-cards,/service-areas,/business,/parents"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">About <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/about">About Us</a><a role="menuitem" href="/reviews">Reviews</a><a role="menuitem" href="/faq">FAQ</a><a role="menuitem" href="/guarantee">Free Re-Detail Guarantee</a><a role="menuitem" href="/gift-cards">Gift Cards</a><a role="menuitem" href="/service-areas">Service Areas</a><a role="menuitem" href="/business">Businesses &amp; Fleets</a><a role="menuitem" href="/parents">For Busy Parents</a></div></div>
+<a href="/contact">Contact</a>
+<div class="dd" data-base="/account" data-also="/profile,/vehicles"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">My Account <span class="car" aria-hidden="true"></span></button>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/account" id="ddIn">Sign in</a><a role="menuitem" href="/profile">Profile</a><a role="menuitem" href="/vehicles">Vehicles</a></div></div>
+<a class="navcta" href="/subscribe">Subscribe</a>
+</nav>
+</div>
+</header>
+
+<main id="top">
+<section id="svc">
+<div class="wrap">
+<p><a class="back" href="/products">&larr; All products used</a></p>
+<div class="bhead"><a class="blink" href="https://bilthamber.com" target="_blank" rel="noopener" title="Visit Bilt Hamber website" aria-label="Visit the Bilt Hamber website"><span class="blogo big"><img src="/brands/bilt-hamber.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span></a><div><div class="label">Products Used</div><h2>Bilt Hamber</h2></div></div>
+<div class="rule"></div>
+<p class="bintro">Bilt Hamber is a British maker of car care and corrosion-protection products, known for pressure-washer cleaners, wheel cleaners and glass care. Here are the three we use.</p>
+<h3 class="bwhat">What we use</h3>
+<div class="pcards"><div class="pcard"><span class="pimg"><img src="/brands/bilt-hamber--touch-less.jpg" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><h4>Touch-Less</h4><p>A sugar-based snow foam pre-wash used with a pressure washer. It clings to the paint and loosens dirt and traffic film before the contact wash.</p></div><div class="pcard"><span class="pimg"><img src="/brands/bilt-hamber--trace-less.jpg" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><h4>Trace-Less</h4><p>A super-wetting glass cleaner that evaporates completely, leaving clear, streak-free glass. It is safe on glass coatings, sealants and rain repellents.</p></div><div class="pcard"><span class="pimg"><img src="/brands/bilt-hamber--auto-wheel.jpg" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></span><h4>Auto-Wheel</h4><p>A pH-adjusted wheel cleaner that reacts with brake dust and road grime on alloy, aluminium and steel wheels.</p></div></div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<div class="social" style="justify-content:center;margin-top:0">
+<a href="https://www.facebook.com/MortsDetailing" rel="noopener" aria-label="MortsDetailing on Facebook" title="Facebook"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#1877F2"/><path fill="#fff" d="M26.6 38V26.2h4l.6-4.6h-4.6v-2.9c0-1.3.4-2.2 2.3-2.2h2.4v-4.1c-.4-.1-1.9-.2-3.5-.2-3.5 0-5.9 2.1-5.9 6v3.4h-4v4.6h4V38z"/></svg></a>
+<a href="https://www.instagram.com/MortsDetailing" rel="noopener" aria-label="MortsDetailing on Instagram" title="Instagram"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ig2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset="0.25" stop-color="#fa7e1e"/><stop offset="0.5" stop-color="#d62976"/><stop offset="0.75" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><circle cx="24" cy="24" r="24" fill="url(#ig2)"/><rect x="13" y="13" width="22" height="22" rx="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="24" cy="24" r="5.3" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="30.4" cy="17.6" r="1.6" fill="#fff"/></svg></a>
+<a href="https://www.youtube.com/@MortsDetailing" rel="noopener" aria-label="MortsDetailing on YouTube" title="YouTube"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="9" width="44" height="30" rx="9" fill="#FF0000"/><path fill="#fff" d="M19.5 17.5v13l11.5-6.5z"/></svg></a>
+</div>
+<nav class="fnav" aria-label="Footer">
+<a href="/">Home</a>
+<a href="/about">About</a>
+<a href="/guarantee">Guarantee</a>
+<a href="/gift-cards">Gift Cards</a>
+<a href="/faq">FAQ</a>
+<a href="/contact">Contact</a>
+</nav>
+<p>Copyright &copy; 2026 mortsdetailing - All Rights Reserved.</p>
+</div>
+</footer>
+<script src="/menu.js" defer></script>
+</body>
+</html>

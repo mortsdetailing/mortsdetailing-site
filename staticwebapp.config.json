@@ -97,6 +97,10 @@
       "rewrite": "/products-yum-cars.html"
     },
     {
+      "route": "/products/bilt-hamber",
+      "rewrite": "/products-bilt-hamber.html"
+    },
+    {
       "route": "/plans",
       "rewrite": "/plans.html"
     },

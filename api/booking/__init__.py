@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 import azure.functions as func
 import pymssql
 
-from shared import auth, mail, schedule
+from shared import auth, mail, schedule, sms
 from shared.vin import decode_vin
 
 PACKAGES = {
@@ -183,7 +183,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             ("carbonCeramic", "CARBON CERAMIC BRAKES"), ("matteOrSatin", "matte/satin paint"),
             ("ppfOrWrap", "PPF/wrap"), ("existingCeramic", "existing ceramic")) if data.get(key)]
         mail.send_email(
-            os.environ.get("ALERT_EMAIL", "dave@mortsdetailing.com"),
+            os.environ.get("ALERT_EMAIL", "booking@mortsdetailing.com"),
             f"New booking request: {package}",
             "\n".join([
                 f"Package: {package}", f"Vehicle size: {size}", f"Name: {name}", f"Phone: {phone}", f"Email: {email}",
@@ -191,7 +191,12 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                 f"VIN: {vin or 'not given'}", f"Engine: {veh.get('engine') or '-'}",
                 f"Equipment: {', '.join(flags) or 'none checked'}",
                 f"Appointment: {start:%A %B %d, %Y} at {time_pref} (ends {schedule.label(end)})", f"Mobile address: {address or '-'}",
-                f"Notes: {notes or '-'}", f"Booking id: {row[0] if row else '?'}"]))
+                f"Notes: {notes or '-'}", f"Booking id: {row[0] if row else '?'}"]),
+            reply_to=email or None)
     except Exception:
         logging.exception("alert email failed")
+    try:  # optional text message to the owner (only if SMS_FROM and SMS_TO are set)
+        sms.send_owner_text(f"New MortsDetailing booking: {package} ({size}), {start:%a %b %d} {time_pref}. {name} {phone}")
+    except Exception:
+        logging.exception("text alert failed")
     return _json(200, {"ok": True, "bookingId": row[0] if row else None, "vehicle": vehicle or None})

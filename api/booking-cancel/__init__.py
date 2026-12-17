@@ -51,7 +51,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     late = result == 4
     when = f"{start:%A %B %d, %Y} at {schedule.label(start)}" if start else "date not set"
     try:  # an email problem must never undo a cancellation
-        mail.send_email(os.environ.get("ALERT_EMAIL", "dave@mortsdetailing.com"),
+        mail.send_email(os.environ.get("ALERT_EMAIL", "booking@mortsdetailing.com"),
                         f"{'LATE ' if late else ''}Booking cancelled: {package}",
                         "\n".join([f"Package: {package}", f"When: {when}", f"Name: {name}",
                                    f"Phone: {row[5] or '-'}", f"Email: {email}", f"Booking id: {bid}"]
