@@ -105,13 +105,15 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     old_when = f"{prev:%A %B %d, %Y} at {schedule.label(prev)}" if prev else "unknown"
     new_when = f"{new_start:%A %B %d, %Y} at {schedule.label(new_start)}"
     try:  # an email problem must never undo a reschedule
+        alert_text = "\n".join([f"Package: {package}", f"Was: {old_when}", f"Now: {new_when}", f"Name: {name}",
+                                f"Phone: {phone or '-'}", f"Email: {email}", f"Booking id: {bid}",
+                                "Status is back to Requested: please confirm the new time."]
+                               + ([f"CHANGED INSIDE {cutoff} HOURS: ${fee} fee applies."] if late else []))
         mail.send_email(os.environ.get("ALERT_EMAIL", "booking@mortsdetailing.com"),
                         f"{'LATE ' if late else ''}Booking rescheduled: {package}",
-                        "\n".join([f"Package: {package}", f"Was: {old_when}", f"Now: {new_when}", f"Name: {name}",
-                                   f"Phone: {phone or '-'}", f"Email: {email}", f"Booking id: {bid}",
-                                   "Status is back to Requested: please confirm the new time."] + ownerlinks.lines(bid)
-                                  + ([f"CHANGED INSIDE {cutoff} HOURS: ${fee} fee applies."] if late else [])),
-                        reply_to=email or None)
+                        alert_text + "\n" + "\n".join(ownerlinks.lines(bid)),
+                        reply_to=email or None, sender=os.environ.get("BOOKING_SENDER") or None,
+                        html=mail.html_from_text(alert_text, ownerlinks.buttons_html(bid)))
         if email:
             mail.send_email(email, "Your MortsDetailing appointment was rescheduled",
                             f"Hi {name.split()[0] if name else 'there'},\n\n"

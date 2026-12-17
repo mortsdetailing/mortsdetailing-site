@@ -55,12 +55,14 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                         f"{'LATE ' if late else ''}Booking cancelled: {package}",
                         "\n".join([f"Package: {package}", f"When: {when}", f"Name: {name}",
                                    f"Phone: {row[5] or '-'}", f"Email: {email}", f"Booking id: {bid}"]
-                                  + ([f"CANCELLED INSIDE {cutoff} HOURS: ${fee} cancellation fee applies."] if late else [])))
+                                  + ([f"CANCELLED INSIDE {cutoff} HOURS: ${fee} cancellation fee applies."] if late else [])),
+                        sender=os.environ.get("BOOKING_SENDER") or None)
         if email:
             mail.send_email(email, "Your MortsDetailing booking was cancelled",
                             f"Hi {name},\n\nYour {package} appointment ({when}) has been cancelled.\n\n"
                             + (f"Because this was within {cutoff} hours of the appointment, a ${fee} cancellation fee applies. We will contact you about it.\n\n" if late else "")
-                            + "You can book a new time anytime at https://www.mortsdetailing.com/book\n\nMortsDetailing\n(385) 223-0877")
+                            + "You can book a new time anytime at https://www.mortsdetailing.com/book\n\nMortsDetailing\n(385) 223-0877",
+                            reply_to="booking@mortsdetailing.com", sender=os.environ.get("BOOKING_SENDER") or None)
     except Exception:
         logging.exception("cancel email failed")
     return _resp(200, {"ok": True})

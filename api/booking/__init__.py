@@ -182,17 +182,20 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         flags = [label for key, label in (
             ("carbonCeramic", "CARBON CERAMIC BRAKES"), ("matteOrSatin", "matte/satin paint"),
             ("ppfOrWrap", "PPF/wrap"), ("existingCeramic", "existing ceramic")) if data.get(key)]
-        mail.send_email(
-            os.environ.get("ALERT_EMAIL", "booking@mortsdetailing.com"),
-            f"New booking request: {package}",
-            "\n".join([
+        bid_new = row[0] if row else None
+        alert_text = "\n".join([
                 f"Package: {package}", f"Vehicle size: {size}", f"Name: {name}", f"Phone: {phone}", f"Email: {email}",
                 f"Vehicle: {vehicle or 'not decoded'}" + (f" ({veh.get('trim')})" if veh.get("trim") else ""),
                 f"VIN: {vin or 'not given'}", f"Engine: {veh.get('engine') or '-'}",
                 f"Equipment: {', '.join(flags) or 'none checked'}",
                 f"Appointment: {start:%A %B %d, %Y} at {time_pref} (ends {schedule.label(end)})", f"Mobile address: {address or '-'}",
-                f"Notes: {notes or '-'}", f"Booking id: {row[0] if row else '?'}"] + ownerlinks.lines(row[0] if row else None)),
-            reply_to=email or None)
+                f"Notes: {notes or '-'}", f"Booking id: {bid_new if bid_new else '?'}"])
+        mail.send_email(
+            os.environ.get("ALERT_EMAIL", "booking@mortsdetailing.com"),
+            f"New booking request: {package}",
+            alert_text + "\n" + "\n".join(ownerlinks.lines(bid_new)),
+            reply_to=email or None, sender=os.environ.get("BOOKING_SENDER") or None,
+            html=mail.html_from_text(alert_text, ownerlinks.buttons_html(bid_new)))
     except Exception:
         logging.exception("alert email failed")
     try:  # confirmation email to the customer, sent from booking@ when BOOKING_SENDER is set
