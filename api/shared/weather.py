@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("America/Denver")
 LAT, LON = 40.2338, -111.6585          # Provo, Utah
 MIN_TEMP_F = float(os.environ.get("MIN_TEMP_F", "50"))
-UA = "(mortsdetailing.com, dave@mortsdetailing.com)"
+UA = "(mortsdetailing.com, support@mortsdetailing.com)"
 TTL = 1800                              # keep a forecast for 30 minutes
 
 _state = {"grid": None, "at": 0.0, "temps": {}, "retry": 0.0}
