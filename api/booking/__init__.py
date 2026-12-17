@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 import azure.functions as func
 import pymssql
 
-from shared import auth, mail, schedule, sms
+from shared import auth, mail, ownerlinks, schedule, sms
 from shared.vin import decode_vin
 
 PACKAGES = {
@@ -191,7 +191,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                 f"VIN: {vin or 'not given'}", f"Engine: {veh.get('engine') or '-'}",
                 f"Equipment: {', '.join(flags) or 'none checked'}",
                 f"Appointment: {start:%A %B %d, %Y} at {time_pref} (ends {schedule.label(end)})", f"Mobile address: {address or '-'}",
-                f"Notes: {notes or '-'}", f"Booking id: {row[0] if row else '?'}"]),
+                f"Notes: {notes or '-'}", f"Booking id: {row[0] if row else '?'}"] + ownerlinks.lines(row[0] if row else None)),
             reply_to=email or None)
     except Exception:
         logging.exception("alert email failed")

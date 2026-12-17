@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 
 import azure.functions as func
 
-from shared import auth, db, mail, schedule
+from shared import auth, db, mail, ownerlinks, schedule
 
 
 def _resp(status, body):
@@ -109,7 +109,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                         f"{'LATE ' if late else ''}Booking rescheduled: {package}",
                         "\n".join([f"Package: {package}", f"Was: {old_when}", f"Now: {new_when}", f"Name: {name}",
                                    f"Phone: {phone or '-'}", f"Email: {email}", f"Booking id: {bid}",
-                                   "Status is back to Requested: please confirm the new time."]
+                                   "Status is back to Requested: please confirm the new time."] + ownerlinks.lines(bid)
                                   + ([f"CHANGED INSIDE {cutoff} HOURS: ${fee} fee applies."] if late else [])),
                         reply_to=email or None)
         if email:

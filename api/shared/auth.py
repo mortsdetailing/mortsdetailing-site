@@ -47,3 +47,15 @@ def set_cookie_header(token):
 
 def clear_cookie_header():
     return f"{COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+
+
+def sign_action(action, booking_id):
+    """Signature for the owner's one-tap Confirm/Decline links (cannot be guessed without AUTH_SECRET)."""
+    return hmac.new(_secret(), f"owner|{action}|{int(booking_id)}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def check_action(action, booking_id, sig):
+    try:
+        return hmac.compare_digest(sign_action(action, booking_id), str(sig or ""))
+    except Exception:
+        return False
