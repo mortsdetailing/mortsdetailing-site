@@ -1,5 +1,5 @@
 """Opening hours, package lengths and open-slot calculation (all times Mountain, naive)."""
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("America/Denver")
@@ -10,6 +10,47 @@ LEAD_HOURS = 12      # no bookings sooner than this from now
 MAX_DAYS = 60        # how far ahead customers can book
 BUFFER_SHOP = 30     # minutes kept free after a shop appointment
 BUFFER_MOBILE = 45   # minutes kept free after a mobile appointment (travel)
+
+# ---- Closed holidays -------------------------------------------------------------------------------
+# Edit this list to change which holidays we close. Names: new_year, memorial, july4, labor, thanksgiving, christmas,
+# plus optional: mlk, presidents, juneteenth, pioneer (July 24, Utah), veterans, columbus, christmas_eve, new_year_eve.
+CLOSED_HOLIDAYS = ["new_year", "memorial", "july4", "labor", "thanksgiving", "christmas"]
+# One-off closures: add dates as "YYYY-MM-DD" (vacation, a training day, bad weather...).
+EXTRA_CLOSED_DATES = []
+
+
+def _nth_weekday(year, month, weekday, n):
+    d = date(year, month, 1)
+    d += timedelta(days=(weekday - d.weekday()) % 7)
+    return d + timedelta(weeks=n - 1)
+
+
+def _last_weekday(year, month, weekday):
+    d = date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1)
+    return d - timedelta(days=(d.weekday() - weekday) % 7)
+
+
+def holiday_name(day):
+    """Name of the closed holiday on `day`, or None."""
+    y = day.year
+    table = {
+        "new_year": date(y, 1, 1), "mlk": _nth_weekday(y, 1, 0, 3), "presidents": _nth_weekday(y, 2, 0, 3),
+        "memorial": _last_weekday(y, 5, 0), "juneteenth": date(y, 6, 19), "july4": date(y, 7, 4),
+        "pioneer": date(y, 7, 24), "labor": _nth_weekday(y, 9, 0, 1), "columbus": _nth_weekday(y, 10, 0, 2),
+        "veterans": date(y, 11, 11), "thanksgiving": _nth_weekday(y, 11, 3, 4), "christmas_eve": date(y, 12, 24),
+        "christmas": date(y, 12, 25), "new_year_eve": date(y, 12, 31),
+    }
+    for key in CLOSED_HOLIDAYS:
+        if table.get(key) == day:
+            return key
+    if day.isoformat() in EXTRA_CLOSED_DATES:
+        return "closed"
+    return None
+
+
+def is_closed(day):
+    return day.weekday() not in HOURS or holiday_name(day) is not None
+
 
 _BASE = {
     "Interior - Standard": 60, "Interior - Premium": 120, "Interior - Executive": 240,
@@ -51,7 +92,7 @@ def slots(package, day, busy, now=None, too_cold=None, size="Sedan"):
     if package not in DURATION:
         return []
     hours = HOURS.get(day.weekday())
-    if not hours:
+    if not hours or holiday_name(day):
         return []
     if day > (now + timedelta(days=MAX_DAYS)).date():
         return []

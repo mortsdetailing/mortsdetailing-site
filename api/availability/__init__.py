@@ -23,7 +23,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         day = datetime.strptime(req.params.get("date") or "", "%Y-%m-%d").date()
     except ValueError:
         return _resp(400, {"error": "Choose a valid date."})
-    if day.weekday() not in schedule.HOURS:
+    if schedule.is_closed(day):
         return _resp(200, {"closed": True, "slots": []})
     try:
         conn = db.connect()

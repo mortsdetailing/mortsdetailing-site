@@ -58,7 +58,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                     day = datetime.strptime(str(data.get("date")), "%Y-%m-%d").date()
                 except ValueError:
                     return _resp(400, {"error": "Choose a valid date."})
-                if day.weekday() not in schedule.HOURS:
+                if schedule.is_closed(day):
                     return _resp(200, {"closed": True, "slots": []})
                 busy = [b for b in schedule.load_busy(cur, day) if b != (old_start, old_block_end)]
                 all_slots = schedule.slots(package, day, busy, size=size)
