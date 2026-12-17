@@ -65,13 +65,15 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                 no_weather = {s for s, ok in schedule.slots(package, day, busy, too_cold=lambda _s: False, size=size) if ok}
                 weather_hit = any(s in no_weather and not ok for s, ok in all_slots)
                 return _resp(200, {"closed": False, "weather": weather_hit, "slots": [
-                    {"time": s.strftime("%H:%M"), "label": schedule.label(s), "available": ok}
+                    {"time": s.strftime("%H:%M"), "label": schedule.label(s), "available": ok and s != old_start}
                     for s, ok in all_slots]})
 
             try:
                 new_start = datetime.strptime(f"{data.get('slotDate')} {data.get('slotTime')}", "%Y-%m-%d %H:%M")
             except ValueError:
                 return _resp(400, {"error": "Please choose a date and an available time."})
+            if new_start == old_start:
+                return _resp(409, {"error": "That is already your appointment time. Please pick a different time.", "refresh": True})
             busy = [b for b in schedule.load_busy(cur, new_start.date()) if b != (old_start, old_block_end)]
             if new_start not in schedule.free_slots(package, new_start.date(), busy, size=size):
                 return _resp(409, {"error": "Sorry, that time is no longer available. Please pick another.", "refresh": True})

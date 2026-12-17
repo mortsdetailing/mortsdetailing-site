@@ -13,8 +13,9 @@ BUFFER_MOBILE = 45   # minutes kept free after a mobile appointment (travel)
 
 # ---- Closed holidays -------------------------------------------------------------------------------
 # Edit this list to change which holidays we close. Names: new_year, memorial, july4, labor, thanksgiving, christmas,
-# plus optional: mlk, presidents, juneteenth, pioneer (July 24, Utah), veterans, columbus, christmas_eve, new_year_eve.
-CLOSED_HOLIDAYS = ["new_year", "memorial", "july4", "labor", "thanksgiving", "christmas"]
+# day_after_thanksgiving, day_after_christmas, plus optional: mlk, presidents, juneteenth, pioneer (July 24, Utah), veterans, columbus, christmas_eve, new_year_eve.
+CLOSED_HOLIDAYS = ["new_year", "memorial", "july4", "labor", "thanksgiving", "day_after_thanksgiving",
+                   "christmas_eve", "christmas", "day_after_christmas"]
 # One-off closures: add dates as "YYYY-MM-DD" (vacation, a training day, bad weather...).
 EXTRA_CLOSED_DATES = []
 
@@ -38,7 +39,8 @@ def holiday_name(day):
         "memorial": _last_weekday(y, 5, 0), "juneteenth": date(y, 6, 19), "july4": date(y, 7, 4),
         "pioneer": date(y, 7, 24), "labor": _nth_weekday(y, 9, 0, 1), "columbus": _nth_weekday(y, 10, 0, 2),
         "veterans": date(y, 11, 11), "thanksgiving": _nth_weekday(y, 11, 3, 4), "christmas_eve": date(y, 12, 24),
-        "christmas": date(y, 12, 25), "new_year_eve": date(y, 12, 31),
+        "christmas": date(y, 12, 25), "day_after_christmas": date(y, 12, 26),
+        "day_after_thanksgiving": _nth_weekday(y, 11, 3, 4) + timedelta(days=1), "new_year_eve": date(y, 12, 31),
     }
     for key in CLOSED_HOLIDAYS:
         if table.get(key) == day:
