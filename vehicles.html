@@ -117,6 +117,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 .ac .msg.ok{display:block;background:#e6f4ea;color:#14532d}
 .ac .msg.bad{display:block;background:#fdecea;color:#7f1d1d}
 .ac h3{margin:30px 0 6px}
+.rslots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.rslots button{font:inherit;font-weight:600;padding:9px 14px;border:1px solid #b9c4e4;border-radius:6px;background:#fff;color:#0b1f4f;cursor:pointer}.rslots button:disabled{background:#eceff6;color:#9aa5c4;border-color:#dfe5f3;cursor:not-allowed;text-decoration:line-through}.rslots button[aria-pressed=true]{background:#0b1f4f;color:#fff;border-color:#0b1f4f}
 </style>
 <link rel="stylesheet" href="menu.css">
 </head>
@@ -268,30 +269,36 @@ function show(d){
      function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
      rd.min=iso(t0);rd.max=iso(t1);
      var rtl=el('label','Choose a new time');rtl.style.cssText='display:block;font-weight:600;margin-bottom:4px';
-     var rt=document.createElement('select');rt.style.cssText='display:block;margin-bottom:10px;padding:8px;font:inherit;min-width:180px';
+     var rt=document.createElement('div');rt.className='rslots';var picked='';
      var rm=el('div','');rm.style.cssText='margin:6px 0;font-size:15px';rm.setAttribute('role','status');
      var rc=el('button','Confirm new time','btn');rc.type='button';rc.disabled=true;
      var rx=el('button','Close','link rm');rx.type='button';rx.style.marginLeft='14px';
      [rl,rd,rtl,rt,rm,rc,rx].forEach(function(n){rp.appendChild(n)});
      function slots(){
-      rt.textContent='';rc.disabled=true;rm.textContent='';if(!rd.value)return;
-      rm.textContent='Loading times...';
+      rt.textContent='';rc.disabled=true;picked='';rm.textContent='';if(!rd.value)return;
+      rm.textContent='Checking open times...';
       post('/api/reschedule',{action:'slots',bookingId:x.BookingId,date:rd.value}).then(function(r){
        rm.textContent='';
        if(!r.ok){rm.textContent=(r.j&&r.j.error)||'Could not load times. Please call (385) 223-0877.';return}
-       var open=(r.j.slots||[]).filter(function(s){return s.available});
        if(r.j.closed){rm.textContent='We are closed that day. Please pick another date.';return}
-       if(!open.length){rm.textContent='No times are open that day. Please pick another date.';return}
-       open.forEach(function(s){var o=document.createElement('option');o.value=s.time;o.textContent=s.label;rt.appendChild(o)});
-       rc.disabled=false})}
+       var sl=r.j.slots||[],n=0;
+       sl.forEach(function(s){
+        var bt=document.createElement('button');bt.type='button';bt.textContent=s.label;
+        if(s.available===false){bt.disabled=true;bt.setAttribute('aria-label',s.label+', unavailable');rt.appendChild(bt);return}
+        n++;bt.setAttribute('aria-pressed','false');
+        bt.addEventListener('click',function(){
+         rt.querySelectorAll('button').forEach(function(o){o.setAttribute('aria-pressed','false')});
+         bt.setAttribute('aria-pressed','true');picked=s.time;rc.disabled=false});
+        rt.appendChild(bt)});
+       rm.textContent=n?(r.j.weather?'Greyed-out times are unavailable. Some may be unavailable because of the forecast.':'Greyed-out times are unavailable.'):'No open times that day. Please pick another date.'})}
      rd.addEventListener('change',slots);
      rs.addEventListener('click',function(){rp.style.display=rp.style.display==='none'?'block':'none'});
      rx.addEventListener('click',function(){rp.style.display='none'});
      rc.addEventListener('click',function(){
-      if(!rd.value||!rt.value)return;
-      if(!confirm('Move this appointment to '+rd.value+' at '+rt.options[rt.selectedIndex].textContent+'? Changes are free up to 24 hours before your service.'))return;
+      if(!rd.value||!picked)return;
+      if(!confirm('Move this appointment to '+rd.value+' at '+(rt.querySelector('button[aria-pressed=true]')||{}).textContent+'? Changes are free up to 24 hours before your service.'))return;
       rc.disabled=true;
-      function go(fee){post('/api/reschedule',{bookingId:x.BookingId,slotDate:rd.value,slotTime:rt.value,acceptFee:fee}).then(function(r){
+      function go(fee){post('/api/reschedule',{bookingId:x.BookingId,slotDate:rd.value,slotTime:picked,acceptFee:fee}).then(function(r){
        if(r.ok){alert('Done. Your new time is '+r.j.when+'. We will contact you to confirm.');reload();return}
        if(r.j&&r.j.needsFee&&!fee){if(confirm(r.j.error+' Change it anyway?'))go(true);else rc.disabled=false;return}
        rc.disabled=false;alert((r.j&&r.j.error)||'Could not reschedule.');if(r.j&&r.j.refresh)slots()})}

@@ -61,9 +61,12 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                 if day.weekday() not in schedule.HOURS:
                     return _resp(200, {"closed": True, "slots": []})
                 busy = [b for b in schedule.load_busy(cur, day) if b != (old_start, old_block_end)]
-                return _resp(200, {"closed": False, "slots": [
+                all_slots = schedule.slots(package, day, busy, size=size)
+                no_weather = {s for s, ok in schedule.slots(package, day, busy, too_cold=lambda _s: False, size=size) if ok}
+                weather_hit = any(s in no_weather and not ok for s, ok in all_slots)
+                return _resp(200, {"closed": False, "weather": weather_hit, "slots": [
                     {"time": s.strftime("%H:%M"), "label": schedule.label(s), "available": ok}
-                    for s, ok in schedule.slots(package, day, busy, size=size)]})
+                    for s, ok in all_slots]})
 
             try:
                 new_start = datetime.strptime(f"{data.get('slotDate')} {data.get('slotTime')}", "%Y-%m-%d %H:%M")
