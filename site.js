@@ -25,15 +25,15 @@ css.textContent=
 document.head.appendChild(css);
 
 /* ---------- spinner (only if a call takes longer than 0.6 s) ---------- */
-var pending=0,showT=null,textT=null,ov=null;
+var pending=0,showT=null,ov=null;
 function build(){
   ov=document.createElement('div');ov.className='mspin';ov.setAttribute('role','status');ov.setAttribute('aria-live','polite');
-  ov.innerHTML='<div class="ring"><i></i><i></i><i></i></div><p>One moment...</p><small id="mspt">Our server is starting up. This can take a few seconds.</small>';
+  ov.innerHTML='<div class="ring"><i></i><i></i><i></i></div><p>One moment please</p>';
   document.body.appendChild(ov);
 }
 function show(){if(!document.body)return;if(!ov)build();ov.classList.add('on');
-  textT=setTimeout(function(){var t=document.getElementById('mspt');if(t)t.textContent='Still starting up. Thank you for your patience, it is almost ready.'},5000)}
-function hide(){clearTimeout(showT);clearTimeout(textT);showT=null;if(ov){ov.classList.remove('on');var t=document.getElementById('mspt');if(t)t.textContent='Our server is starting up. This can take a few seconds.'}}
+}
+function hide(){clearTimeout(showT);showT=null;if(ov)ov.classList.remove('on')}
 var realFetch=window.fetch;
 if(realFetch){window.fetch=function(input,init){
   var url=typeof input==='string'?input:(input&&input.url)||'';
