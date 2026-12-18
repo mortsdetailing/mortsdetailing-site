@@ -41,7 +41,7 @@ def change(booking_id, action):
                 f"Hi {first},\n\nThank you for your business! It was a pleasure detailing your vehicle ({package}).\n"
                 "If anything is not perfect, reply to this email or call (385) 223-0877 and we will make it right.\n"
                 f"{review}\n"
-                "Ready for your next detail? Book anytime at mortsdetailing.com/book. Our maintenance plans save 10-15% on regular visits: mortsdetailing.com/plans\n\n"
+                "Ready for your next detail? Book anytime at mortsdetailing.com/book. Our maintenance plans save 5-10% on regular visits: mortsdetailing.com/plans\n\n"
                 "Thank you again,\nMortsDetailing\n2898 West 880 North, Provo, Utah 84601")
         else:
             subject, text = "About your MortsDetailing appointment request", (

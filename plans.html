@@ -160,9 +160,9 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <div class="rule"></div>
 <p style="max-width:700px">Regular visits keep your vehicle easier to clean and looking its best. The more often we come, the more you save on every visit.</p>
 <div class="plans">
-<div class="plan"><h3>Quarterly</h3><div class="off"><small>Save</small>10%</div><p>One visit every 3 months.</p></div>
-<div class="plan"><h3>Monthly</h3><div class="off"><small>Save</small>12%</div><p>One visit every month.</p></div>
-<div class="plan best"><h3>Bi-Weekly</h3><div class="off"><small>Save</small>15%</div><p>Two visits a month, about every two weeks.</p></div>
+<div class="plan"><h3>Quarterly</h3><div class="off"><small>Save</small>5%</div><p>One visit every 3 months.</p></div>
+<div class="plan"><h3>Monthly</h3><div class="off"><small>Save</small>8%</div><p>One visit every month.</p></div>
+<div class="plan best"><h3>Bi-Weekly</h3><div class="off"><small>Save</small>10%</div><p>Two visits a month, about every two weeks.</p></div>
 </div>
 <div class="calc">
 <h3>See your price per visit</h3>
@@ -197,7 +197,7 @@ Object.keys(S).forEach(function(k){var o=document.createElement('option');o.text
 function m(v){return '$'+Math.round(v).toLocaleString('en-US')}
 function go(){var b=S[cs.value]*(1+P[cz.value]/100);
 cr.innerHTML='';
-[['One-time visit',b],['Quarterly (10% off)',b*.9],['Monthly (12% off)',b*.88],['Bi-Weekly (15% off)',b*.85]].forEach(function(r,i){var d=document.createElement('div');var l=document.createTextNode(r[0]+': ');var bb=document.createElement('b');bb.textContent=(i?'':'Starting at ')+m(r[1]);d.appendChild(l);d.appendChild(bb);cr.appendChild(d)})}
+[['One-time visit',b],['Quarterly (5% off)',b*.95],['Monthly (8% off)',b*.92],['Bi-Weekly (10% off)',b*.9]].forEach(function(r,i){var d=document.createElement('div');var l=document.createTextNode(r[0]+': ');var bb=document.createElement('b');bb.textContent=(i?'':'Starting at ')+m(r[1]);d.appendChild(l);d.appendChild(bb);cr.appendChild(d)})}
 cs.addEventListener('change',go);cz.addEventListener('change',go);go();
 })();
 </script>
