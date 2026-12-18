@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f1f4fb;color:#1c2540}
 header{background:#0b1f4f;color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-header h1{font-size:18px;margin:0}header span{display:flex;gap:8px;white-space:nowrap}header button{background:transparent;border:1px solid #8fa0d0;color:#fff;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+header h1{font-size:18px;margin:0}header span{display:flex;gap:8px;white-space:nowrap}header{flex-wrap:wrap}header button{background:transparent;border:1px solid #8fa0d0;color:#fff;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
 main{max-width:760px;margin:0 auto;padding:16px}
 h2{font-size:17px;margin:26px 0 10px;color:#0b1f4f}
 .box{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 6px #0001}
@@ -24,7 +24,7 @@ details summary{cursor:pointer;font-weight:700;color:#0b1f4f;margin:22px 0 10px}
 </style>
 </head>
 <body>
-<header><h1>MortsDetailing Admin</h1><span><button id="rf" class="hide" type="button">Refresh</button> <button id="lo" class="hide" type="button">Sign out</button></span></header>
+<header><h1>MortsDetailing Admin</h1><a href="/" style="color:#fff;font-size:14px;margin-left:auto;margin-right:10px;white-space:nowrap">&larr; Back to site</a><span><button id="rf" class="hide" type="button">Refresh</button> <button id="lo" class="hide" type="button">Sign out</button></span></header>
 <main>
 <div id="login" class="box">
  <div id="s1"><label for="em">Your admin email</label><input id="em" type="email" autocomplete="email" inputmode="email"><button class="btn" id="send" type="button">Email me a code</button></div>
