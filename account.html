@@ -116,6 +116,12 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 .ac .msg{margin-top:14px;padding:12px 14px;border-radius:6px;display:none}
 .ac .msg.ok{display:block;background:#e6f4ea;color:#14532d}
 .ac .msg.bad{display:block;background:#fdecea;color:#7f1d1d}
+.ac .noacct{margin:18px 0 4px}.ac .noacct button.link{margin-top:0;font-weight:700}
+.ac .msg.bad{display:block;background:#fde4e2;color:#b42318;font-weight:700;border:1px solid #f4b4af}
+.ac .hexrow{display:flex;gap:8px;justify-content:flex-start;margin:6px 0 4px}
+.ac .hx{position:relative;flex:1;max-width:56px;aspect-ratio:.9;background:#b9c4e4;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.ac .hx input{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);padding:0;border:0;border-radius:0;text-align:center;font:inherit;font-size:24px;font-weight:700;color:#0b1f4f;background:#fff;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);outline:none}
+.ac .hx:focus-within{background:var(--royal,#2850c8)}.ac .hx.bad{background:#b42318}.ac .hx.bad input{background:#fde4e2;color:#b42318}
 .ac h3{margin:30px 0 6px}
 .ac .alts{display:flex;gap:22px;flex-wrap:wrap;margin-top:6px}.ac #f1 h3,.ac #f3 h3{margin:0 0 6px}
 </style>
@@ -140,7 +146,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <div class="ddmenu" role="menu"><a role="menuitem" href="/about">About Us</a><a role="menuitem" href="/reviews">Reviews</a><a role="menuitem" href="/faq">FAQ</a><a role="menuitem" href="/guarantee">Free Re-Detail Guarantee</a><a role="menuitem" href="/gift-cards">Gift Cards</a><a role="menuitem" href="/service-areas">Service Areas</a><a role="menuitem" href="/business">Businesses &amp; Fleets</a><a role="menuitem" href="/parents">For Busy Parents</a></div></div>
 <a href="/contact">Contact</a>
 <div class="dd" data-base="/account" data-also="/profile,/vehicles"><button class="ddbtn" type="button" aria-haspopup="true" aria-expanded="false">My Account <span class="car" aria-hidden="true"></span></button>
-<div class="ddmenu" role="menu"><a role="menuitem" href="/account" id="ddIn">Sign in</a><a role="menuitem" href="/profile">Profile</a><a role="menuitem" href="/vehicles">Vehicles</a></div></div>
+<div class="ddmenu" role="menu"><a role="menuitem" href="/account" id="ddIn">Sign in / Sign up</a><a role="menuitem" href="/profile">Profile</a><a role="menuitem" href="/vehicles">Vehicles</a></div></div>
 <a class="navcta" href="/subscribe">Subscribe</a>
 </nav>
 </div>
@@ -160,13 +166,14 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 <label for="pw0">Password</label>
 <input type="password" id="pw0" autocomplete="current-password" maxlength="128" required>
 <button class="btn" type="submit" id="b0" style="margin-top:18px">Sign in</button>
-<div class="alts"><button class="link" type="button" id="toCreate">Create account</button><button class="link" type="button" id="toForgot">Forgot password</button></div>
+<p class="noacct">Don't have an account? <button class="link" type="button" id="toCreate">Create one, it's free.</button></p>
+<div class="alts"><button class="link" type="button" id="toForgot">Forgot password</button></div>
 </form>
 <form id="f2" novalidate style="display:none">
-<p>Enter the 6-digit code we just sent.</p>
-<label for="cd">6-digit code</label>
-<input type="text" id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
-<button class="btn" type="submit" id="b2" style="margin-top:18px">Finish signing in</button>
+<p><b>Check your email.</b> Enter the 6-digit code we just sent. The code is valid for 10 minutes.</p>
+<label id="hx2l">6-digit code</label>
+<div class="hexrow" id="hx2" role="group" aria-labelledby="hx2l"></div>
+<input type="hidden" id="cd">
 <div><button class="link" type="button" id="back">Start over</button></div>
 </form>
 <form id="f1" novalidate style="display:none">
@@ -179,9 +186,10 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1}nav a.on{co
 </form>
 <form id="f3" novalidate style="display:none">
 <h3 id="ftitle3"></h3>
-<p>Enter the 6-digit code we just sent, then choose a password.</p>
-<label for="cd3">6-digit code</label>
-<input type="text" id="cd3" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+<p>Enter the 6-digit code we just sent, then choose a password. The code is valid for 10 minutes.</p>
+<label id="hx3l">6-digit code</label>
+<div class="hexrow" id="hx3" role="group" aria-labelledby="hx3l"></div>
+<input type="hidden" id="cd3">
 <label for="pw1">New password</label>
 <input type="password" id="pw1" autocomplete="new-password" maxlength="128" required>
 <div style="font-size:14px;color:#44506f;margin-top:4px">At least 10 characters. A few random words works well.</div>
@@ -225,7 +233,7 @@ var KEY='morts_session';
 function tok(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
 function setTok(t){try{if(t)localStorage.setItem(KEY,t);else localStorage.removeItem(KEY)}catch(e){}}
 function hdrs(){var h={'Content-Type':'application/json'},t=tok();if(t)h['X-Session']=t;return h}
-function post(u,d){return fetch(u,{method:'POST',headers:hdrs(),body:JSON.stringify(d||{})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})}
+function post(u,d){return fetch(u,{method:'POST',headers:hdrs(),body:JSON.stringify(d||{})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,status:r.status,j:j}})})}
 function fmt(s){return s?String(s).slice(0,10):''}
 var NEXT=new URLSearchParams(location.search);
 function go(){var p=NEXT.get('package');location.replace(NEXT.get('next')==='book'?'/book'+(p?'?package='+encodeURIComponent(p):''):'/profile')}
@@ -241,26 +249,55 @@ $('toCreate').addEventListener('click',function(){startFlow('create')});
 $('toForgot').addEventListener('click',function(){startFlow('reset')});
 $('toSign1').addEventListener('click',function(){panel('f0')});
 $('toSign3').addEventListener('click',function(){panel('f0')});
-$('back').addEventListener('click',function(){$('cd').value='';$('pw0').value='';panel('f0')});
+$('back').addEventListener('click',function(){hx2.clear();$('pw0').value='';panel('f0')});
 $('f0').addEventListener('submit',function(e){e.preventDefault();email=$('em0').value.trim();
  if(!email||!$('pw0').value)return;busy('b0',true);
  post('/api/login-password',{email:email,password:$('pw0').value}).then(function(x){
   busy('b0',false);
   if(!x.ok){msg(x.j.error||'Something went wrong.','bad');return}
-  $('pw0').value='';panel('f2');$('cd').focus()
+  $('pw0').value='';panel('f2');hx2.clear();msg('We emailed you a 6-digit code. It is valid for 10 minutes.','ok')
  }).catch(function(){busy('b0',false);msg('Could not reach the server. Please try again.','bad')})});
-$('f2').addEventListener('submit',function(e){e.preventDefault();busy('b2',true);
- post('/api/login-verify',{email:email,code:$('cd').value.trim()}).then(function(x){
-  busy('b2',false);
-  if(!x.ok){msg(x.j.error||'That code did not work.','bad');return}
+function hexCode(id,hidden,onDone){
+ var box=$(id),cells=[];
+ for(var i=0;i<6;i++){(function(i){
+  var w=document.createElement('span');w.className='hx';
+  var c=document.createElement('input');c.type='text';c.inputMode='numeric';c.maxLength=1;c.setAttribute('aria-label','Digit '+(i+1)+' of 6');
+  c.autocomplete=i===0?'one-time-code':'off';
+  c.addEventListener('input',function(){
+   var d=c.value.replace(/\D/g,'');
+   if(d.length>1){fill(d,i);return}
+   c.value=d;sync();if(d&&i<5)cells[i+1].focus()});
+  c.addEventListener('keydown',function(e){
+   if(e.key==='Backspace'&&!c.value&&i>0){cells[i-1].value='';cells[i-1].focus();sync();e.preventDefault()}
+   else if(e.key==='ArrowLeft'&&i>0){cells[i-1].focus();e.preventDefault()}
+   else if(e.key==='ArrowRight'&&i<5){cells[i+1].focus();e.preventDefault()}});
+  c.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData).getData('text');var d=String(t).replace(/\D/g,'');if(d){e.preventDefault();fill(d,i)}});
+  c.addEventListener('focus',function(){c.select()});
+  w.appendChild(c);box.appendChild(w);cells.push(c)})(i)}
+ function fill(d,from){for(var k=0;k<d.length&&from+k<6;k++)cells[from+k].value=d.charAt(k);sync();cells[Math.min(5,from+d.length)].focus()}
+ function sync(){var v=cells.map(function(c){return c.value}).join('');$(hidden).value=v;if(v.length===6&&onDone)onDone(v)}
+ return{clear:function(){cells.forEach(function(c){c.value=''});$(hidden).value='';box.querySelectorAll('.hx').forEach(function(h){h.classList.remove('bad')});cells[0].focus()},
+  bad:function(){box.querySelectorAll('.hx').forEach(function(h){h.classList.add('bad')})},
+  focus:function(){cells[0].focus()}}}
+var hx2,hx3,verifying=false;
+function verify(code){
+ if(verifying)return;verifying=true;msg('Signing you in...','ok');
+ post('/api/login-verify',{email:email,code:code}).then(function(x){
+  verifying=false;
+  if(!x.ok){
+   var bad=(x.status===400||x.status===401);
+   msg(bad?'That code is not valid or has expired. Codes work for 10 minutes. Check it and try again, or tap Start over to get a new code.':(x.j.error||'Something went wrong. Please try again.'),'bad');
+   hx2.bad();setTimeout(function(){hx2.clear()},700);return}
   setTok(x.j.token);go()
- }).catch(function(){busy('b2',false);msg('Could not sign in. Please try again.','bad')})});
+ }).catch(function(){verifying=false;msg('Could not sign in. Please try again.','bad');hx2.clear()})}
+hx2=hexCode('hx2','cd',verify);hx3=hexCode('hx3','cd3',null);
+$('f2').addEventListener('submit',function(e){e.preventDefault();if($('cd').value.length===6)verify($('cd').value)});
 $('f1').addEventListener('submit',function(e){e.preventDefault();email=$('em').value.trim();
  if(!email)return;busy('b1',true);
  post('/api/login-request',{email:email}).then(function(x){
   busy('b1',false);
   if(!x.ok){msg(x.j.error||'Something went wrong.','bad');return}
-  panel('f3');$('cd3').focus()
+  panel('f3');hx3.clear()
  }).catch(function(){busy('b1',false);msg('Could not reach the server. Please try again.','bad')})});
 $('f3').addEventListener('submit',function(e){e.preventDefault();
  if($('pw1').value!==$('pw2').value){msg('The two passwords do not match.','bad');return}
@@ -268,7 +305,7 @@ $('f3').addEventListener('submit',function(e){e.preventDefault();
  post('/api/set-password',{email:email,code:$('cd3').value.trim(),password:$('pw1').value}).then(function(x){
   busy('b3',false);
   if(!x.ok){msg(x.j.error||'Something went wrong.','bad');return}
-  $('pw1').value='';$('pw2').value='';$('cd3').value='';$('em0').value=email;panel('f0');
+  $('pw1').value='';$('pw2').value='';hx3.clear();$('em0').value=email;panel('f0');
   msg(COPY[mode].done,'ok');$('pw0').focus()
  }).catch(function(){busy('b3',false);msg('Could not reach the server. Please try again.','bad')})});
 })();
