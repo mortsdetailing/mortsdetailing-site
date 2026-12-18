@@ -13,18 +13,27 @@ def token_from(req):
 
 
 def current_admin(req):
-    """Admin email for a valid session whose email is still on the allowed list, else None."""
+    """Admin email, or None. Accepts the Admin page's own sign-in (X-Admin) or a normal customer sign-in (X-Session)
+    whose email is on the allowed list. Always re-checked against ADMIN_EMAILS."""
+    allowed = admin_emails()
     token = token_from(req)
-    if not token:
-        return None
     conn = db.connect()
     try:
         cur = conn.cursor()
-        cur.execute("EXEC dbo.usp_AdminCheck @TokenHash=%s", (auth.hash_token(token),))
-        row = cur.fetchone()
+        if token:
+            cur.execute("EXEC dbo.usp_AdminCheck @TokenHash=%s", (auth.hash_token(token),))
+            row = cur.fetchone()
+            if row and row[0] and row[0].lower() in allowed:
+                return row[0]
+        cust = auth.cookie_value(req)
+        if cust:
+            cur.execute("EXEC dbo.usp_GetAccount @TokenHash=%s", (auth.hash_token(cust),))
+            row = cur.fetchone()  # first result set: the customer (CustomerId, FullName, Email, ...)
+            if row and len(row) > 2 and str(row[2]).strip().lower() in allowed:
+                return str(row[2]).strip().lower()
     finally:
         conn.close()
-    return row[0] if row and row[0].lower() in admin_emails() else None
+    return None
 
 
 def code_hash(email, code):

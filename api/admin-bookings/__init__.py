@@ -29,6 +29,8 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         except Exception:
             return _resp(400, {"error": "Invalid request."})
         if action == "logout":
+            if not admin.token_from(req):
+                return _resp(200, {"ok": True})
             try:
                 conn = db.connect()
                 try:
@@ -54,7 +56,7 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         try:
             cur = conn.cursor(as_dict=True)
             since = schedule.now_local() - timedelta(days=2)
-            cur.execute("EXEC dbo.usp_AdminListBookings @TokenHash=%s, @SinceLocal=%s", (auth.hash_token(admin.token_from(req)), since))
+            cur.execute("EXEC dbo.usp_AdminListBookings @SinceLocal=%s", (since,))
             rows = cur.fetchall()
         finally:
             conn.close()

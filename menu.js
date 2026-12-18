@@ -24,5 +24,8 @@ if(tok()&&link){
     });
   });
   link.parentNode.replaceChild(b,link);
+  fetch('/api/me',{headers:{'X-Session':tok()}}).then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(d&&d.isAdmin){var a=document.createElement('a');a.setAttribute('role','menuitem');a.href='/admin';a.textContent='Admin';b.parentNode.insertBefore(a,b)}
+  }).catch(function(){});
 }
 })();

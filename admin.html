@@ -41,8 +41,9 @@ details summary{cursor:pointer;font-weight:700;color:#0b1f4f;margin:22px 0 10px}
 (function(){
 var KEY='morts_admin',$=function(i){return document.getElementById(i)};
 function tok(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
+function ctok(){try{return localStorage.getItem('morts_session')||''}catch(e){return ''}}
 function setTok(t){try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}catch(e){}}
-function api(url,method,body){var o={method:method||'GET',headers:{'X-Admin':tok()}};if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+function api(url,method,body){var o={method:method||'GET',headers:{'X-Admin':tok(),'X-Session':ctok()}};if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
  return fetch(url,o).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,status:r.status,j:j}})})}
 function show(signedIn){$('login').classList.toggle('hide',signedIn);$('app').classList.toggle('hide',!signedIn);$('rf').classList.toggle('hide',!signedIn);$('lo').classList.toggle('hide',!signedIn)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -87,8 +88,9 @@ $('go').addEventListener('click',function(){
   if(!r.ok){$('lm').style.color='#b42318';$('lm').textContent=(r.j&&r.j.error)||'That did not work.';return}
   setTok(r.j.token);load()})});
 $('rf').addEventListener('click',load);
-$('lo').addEventListener('click',function(){api('/api/admin-bookings','POST',{action:'logout'}).then(function(){setTok('');show(false);location.reload()})});
-if(tok())load();
+$('lo').addEventListener('click',function(){api('/api/admin-bookings','POST',{action:'logout'}).then(function(){var c=ctok();setTok('');try{localStorage.removeItem('morts_session')}catch(e){}
+  if(c)fetch('/api/logout',{method:'POST',headers:{'X-Session':c,'Content-Type':'application/json'},body:'{}'}).catch(function(){});show(false);setTimeout(function(){location.reload()},200)})});
+if(tok()||ctok())load();
 })();
 </script>
 </body>

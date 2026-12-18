@@ -4,7 +4,7 @@ import logging
 
 import azure.functions as func
 
-from shared import auth, db
+from shared import admin, auth, db
 
 
 def _resp(status, body):
@@ -32,4 +32,5 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     except Exception:
         logging.exception("me failed")
         return _resp(500, {"error": "Something went wrong."})
-    return _resp(200, {"customer": customer[0], "vehicles": vehicles, "bookings": bookings})
+    is_admin = str(customer[0].get("Email") or "").strip().lower() in admin.admin_emails()
+    return _resp(200, {"customer": customer[0], "vehicles": vehicles, "bookings": bookings, "isAdmin": is_admin})
