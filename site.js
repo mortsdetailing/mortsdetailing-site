@@ -1,0 +1,86 @@
+/* Loaded on every page. (1) Shows a spinner when the server takes a moment to wake up.
+   (2) Signs customers (and the admin) out after 30 minutes of inactivity, with a message. */
+(function(){
+'use strict';
+var IDLE_MIN=30, WARN_MIN=29;
+var SESSION='morts_session', ADMIN='morts_admin', LAST='morts_last';
+
+/* ---------- styles ---------- */
+var css=document.createElement('style');
+css.textContent=
+'.mspin{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(8,22,60,.62);color:#fff;font-family:Arial,Helvetica,sans-serif;text-align:center;padding:20px}'+
+'.mspin.on{display:flex}'+
+'.mspin .ring{position:relative;width:76px;height:76px}'+
+'.mspin .ring i{position:absolute;border-radius:50%;border:7px solid transparent}'+
+'.mspin .ring i:nth-child(1){inset:0;border-color:rgba(255,255,255,.28);border-top-color:#4169e1;animation:msp 0.9s linear infinite}'+
+'.mspin .ring i:nth-child(2){inset:13px;border-color:rgba(8,22,60,.55);border-bottom-color:#fff;animation:msp 1.3s linear infinite reverse}'+
+'.mspin .ring i:nth-child(3){inset:28px;background:#fff;border:0}'+
+'.mspin p{margin:20px 0 0;font-size:18px;font-weight:700}.mspin small{display:block;margin-top:6px;font-size:14px;opacity:.9;max-width:320px}'+
+'@keyframes msp{to{transform:rotate(360deg)}}'+
+'.mout{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(8,22,60,.7);padding:20px;font-family:Arial,Helvetica,sans-serif}'+
+'.mout div{background:#fff;color:#0b1f4f;border-radius:14px;max-width:420px;padding:26px;text-align:center;box-shadow:0 10px 40px #0006}'+
+'.mout h3{margin:0 0 10px;font-size:21px}.mout p{margin:0 0 18px;line-height:1.5;color:#44506f}'+
+'.mout a,.mout button{display:inline-block;background:#4169e1;color:#fff;font:inherit;font-weight:700;padding:12px 26px;border:0;border-radius:8px;text-decoration:none;cursor:pointer}'+
+'.mwarn{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99998;background:#b42318;color:#fff;font:700 15px Arial,Helvetica,sans-serif;padding:14px 20px;border-radius:10px;box-shadow:0 6px 24px #0005;max-width:92vw;text-align:center}';
+document.head.appendChild(css);
+
+/* ---------- spinner (only if a call takes longer than 0.6 s) ---------- */
+var pending=0,showT=null,textT=null,ov=null;
+function build(){
+  ov=document.createElement('div');ov.className='mspin';ov.setAttribute('role','status');ov.setAttribute('aria-live','polite');
+  ov.innerHTML='<div class="ring"><i></i><i></i><i></i></div><p>One moment...</p><small id="mspt">Our server is starting up. This can take a few seconds.</small>';
+  document.body.appendChild(ov);
+}
+function show(){if(!document.body)return;if(!ov)build();ov.classList.add('on');
+  textT=setTimeout(function(){var t=document.getElementById('mspt');if(t)t.textContent='Still starting up. Thank you for your patience, it is almost ready.'},5000)}
+function hide(){clearTimeout(showT);clearTimeout(textT);showT=null;if(ov){ov.classList.remove('on');var t=document.getElementById('mspt');if(t)t.textContent='Our server is starting up. This can take a few seconds.'}}
+var realFetch=window.fetch;
+if(realFetch){window.fetch=function(input,init){
+  var url=typeof input==='string'?input:(input&&input.url)||'';
+  var quiet=false;try{var h=init&&init.headers;quiet=!!(h&&(h['X-Quiet']||(h.get&&h.get('X-Quiet'))))}catch(e){}
+  if(url.indexOf('/api/')===-1||quiet)return realFetch.apply(this,arguments);
+  pending++;if(pending===1)showT=setTimeout(show,600);
+  function done(){pending=Math.max(0,pending-1);if(pending===0)hide()}
+  var p=realFetch.apply(this,arguments);
+  p.then(done,done);return p};}
+
+/* ---------- inactivity sign-out ---------- */
+function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function del(k){try{localStorage.removeItem(k)}catch(e){}}
+function signedIn(){return !!(get(SESSION)||get(ADMIN))}
+var lastWrite=0,warn=null,expired=false;
+function touch(){
+  if(expired)return;var n=Date.now();
+  if(n-lastWrite>4000&&signedIn()){lastWrite=n;set(LAST,String(n))}
+  if(warn){warn.remove();warn=null}}
+['click','keydown','touchstart','scroll','mousemove'].forEach(function(e){window.addEventListener(e,touch,{passive:true,capture:true})});
+
+function expire(){
+  if(expired)return;expired=true;
+  var s=get(SESSION),a=get(ADMIN),wasAdminPage=location.pathname.replace(/\/$/,'')==='/admin'||location.pathname==='/admin.html';
+  del(SESSION);del(ADMIN);del(LAST);
+  try{if(s)realFetch('/api/logout',{method:'POST',headers:{'X-Session':s,'Content-Type':'application/json'},body:'{}'}).catch(function(){})}catch(e){}
+  try{if(a)realFetch('/api/manage-bookings',{method:'POST',headers:{'X-Admin':a,'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})}).catch(function(){})}catch(e){}
+  if(warn){warn.remove();warn=null}
+  var m=document.createElement('div');m.className='mout';m.setAttribute('role','alertdialog');m.setAttribute('aria-modal','true');
+  var to=wasAdminPage?'/admin':'/account';
+  m.innerHTML='<div><h3>You have been signed out</h3><p>For your security, you were signed out after '+IDLE_MIN+' minutes of inactivity. Please sign in again to continue.</p><a href="'+to+'">Sign in</a></div>';
+  document.body.appendChild(m);
+}
+function check(){
+  if(expired||!signedIn())return;
+  var last=parseInt(get(LAST),10);
+  if(!last){set(LAST,String(Date.now()));return}
+  var idleMin=(Date.now()-last)/60000;
+  if(idleMin>=IDLE_MIN){expire();return}
+  if(idleMin>=WARN_MIN&&!warn&&document.body){
+    warn=document.createElement('div');warn.className='mwarn';warn.setAttribute('role','alert');
+    warn.textContent='You will be signed out in about a minute due to inactivity. Tap or click anywhere to stay signed in.';
+    document.body.appendChild(warn)}
+}
+function start(){check();setInterval(check,15000)}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+window.addEventListener('focus',check);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
