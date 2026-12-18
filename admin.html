@@ -64,7 +64,7 @@ function card(b){
    if(ask&&!confirm(ask))return;x.disabled=true;
    api('/api/admin-bookings','POST',{bookingId:b.BookingId,action:action}).then(function(r){if(!r.ok){x.disabled=false;alert((r.j&&r.j.error)||'Could not update.');return}load()})});a.appendChild(x)}
  if(b.Status==='Requested'){act('Confirm','g','confirm','Confirm this booking and email the customer?');act('Decline','r','decline','Decline this booking? The time opens up and the customer is emailed.')}
- else if(b.Status==='Confirmed'){act('Mark completed','o','complete','Mark this booking completed?');act('Cancel','r','decline','Cancel this booking? The customer is emailed.')}
+ else if(b.Status==='Confirmed'){act('Complete service','g','complete','Mark this service completed and email the customer a thank-you?');act('Cancel','r','decline','Cancel this booking? The customer is emailed.')}
  if(a.children.length)c.appendChild(a);
  return c}
 function fill(id,list,empty){var d=$(id);d.textContent='';if(!list.length)d.appendChild(el('div','none',empty));list.forEach(function(b){d.appendChild(card(b))})}
