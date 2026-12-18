@@ -41,8 +41,31 @@ if(realFetch){window.fetch=function(input,init){
   if(url.indexOf('/api/')===-1||quiet)return realFetch.apply(this,arguments);
   pending++;if(pending===1)showT=setTimeout(show,600);
   function done(){pending=Math.max(0,pending-1);if(pending===0)hide()}
-  var p=realFetch.apply(this,arguments);
+  var self=this,args=arguments,method=((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
+  var tries=method==='GET'?3:0;   // reading is safe to repeat; saving/booking is never repeated automatically
+  function attempt(n){
+    return realFetch.apply(self,args).then(function(r){
+      if(n<tries&&(r.status===500||r.status===502||r.status===503||r.status===504))return new Promise(function(res){setTimeout(res,1800)}).then(function(){return attempt(n+1)});
+      return r;
+    },function(err){
+      if(n<tries)return new Promise(function(res){setTimeout(res,1800)}).then(function(){return attempt(n+1)});
+      throw err;
+    });
+  }
+  var p=attempt(0);
   p.then(done,done);return p};}
+
+/* ---------- friendly message if a page could not load its data ---------- */
+window.mortsLoadError=function(retry){
+  var old=document.getElementById('mloaderr');if(old)old.remove();
+  var d=document.createElement('div');d.id='mloaderr';d.setAttribute('role','alert');
+  d.style.cssText='max-width:720px;margin:30px auto;padding:16px 18px;background:#fde4e2;border:1px solid #f4b4af;color:#b42318;font:700 16px Arial,Helvetica,sans-serif;border-radius:10px;text-align:center';
+  d.appendChild(document.createTextNode("Can't load page, please try again. "));
+  var b=document.createElement('button');b.type='button';b.textContent='Try again';
+  b.style.cssText='margin-left:6px;background:#4169e1;color:#fff;border:0;border-radius:8px;padding:9px 18px;font:inherit;cursor:pointer';
+  b.addEventListener('click',function(){d.remove();retry()});d.appendChild(b);
+  var host=document.querySelector('main')||document.body;host.insertBefore(d,host.firstChild);
+};
 
 /* ---------- inactivity sign-out ---------- */
 function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
