@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Profile | MortsDetailing</title>
 <meta name="description" content="MortsDetailing offers expert interior and exterior auto detailing in Provo, Utah. Revitalize your ride.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -211,8 +212,9 @@ function pmsg(t,c){var m=$('pmsg');m.className='msg '+(c||'');m.textContent=t}
 function fill(d){var c=d.customer;
  $('acct').style.display='block';$('hello').textContent='Welcome, '+c.FullName+'.';
  $('pname').value=c.FullName||'';$('pemail').value=c.Email||'';$('pphone').value=c.Phone||'';$('paddr').value=c.ServiceAddress||''}
-if(!tok()){location.replace('/account')}else{
- fetch('/api/me',{headers:hdrs()}).then(function(r){if(r.status===401){setTok('');location.replace('/account');return null}return r.ok?r.json():null}).then(function(d){if(d&&d.customer)fill(d)}).catch(function(){})}
+function loadMe(){
+ fetch('/api/me',{headers:hdrs()}).then(function(r){if(r.status===401){setTok('');location.replace('/account');return 'redirect'}return r.ok?r.json():null}).then(function(d){if(d==='redirect')return;if(d&&d.customer)fill(d);else if(window.mortsLoadError)mortsLoadError(loadMe)}).catch(function(){if(window.mortsLoadError)mortsLoadError(loadMe)})}
+if(!tok()){location.replace('/account')}else{loadMe()}
 $('pf').addEventListener('submit',function(e){e.preventDefault();
  document.querySelectorAll('#pf .err').forEach(function(x){x.textContent=''});pmsg('');
  var b=$('psave');b.disabled=true;b.textContent='Saving...';

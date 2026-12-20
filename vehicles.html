@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Vehicles | MortsDetailing</title>
 <meta name="description" content="MortsDetailing offers expert interior and exterior auto detailing in Provo, Utah. Revitalize your ride.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -330,7 +331,7 @@ function show(d){
 }
 function reload(){
  if(!tok()){location.replace('/account');return Promise.resolve()}
- return fetch('/api/me',{headers:hdrs()}).then(function(r){if(r.status===401){setTok('');location.replace('/account');return null}return r.ok?r.json():null}).then(function(d){if(d)show(d)}).catch(function(){})}
+ return fetch('/api/me',{headers:hdrs()}).then(function(r){if(r.status===401){setTok('');location.replace('/account');return 'redirect'}return r.ok?r.json():null}).then(function(d){if(d==='redirect')return;if(d)show(d);else if(window.mortsLoadError)mortsLoadError(reload)}).catch(function(){if(window.mortsLoadError)mortsLoadError(reload)})}
 reload();
 $('addtoggle').addEventListener('click',function(){var f=$('vf');f.style.display=f.style.display==='none'?'block':'none'});
 function vmsg(t,c){var m=$('vmsg');m.className='msg '+(c||'');m.textContent=t}
