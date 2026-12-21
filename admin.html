@@ -62,12 +62,20 @@ function card(b){
  m.appendChild(el('br'));m.appendChild(document.createTextNode('Booking #'+b.BookingId));
  c.appendChild(m);
  var a=el('div','acts');
- function act(label,cls,action,ask){var x=el('button','btn '+cls,label);x.type='button';x.addEventListener('click',function(){
-   if(ask&&!confirm(ask))return;x.disabled=true;
-   api('/api/manage-bookings','POST',{bookingId:b.BookingId,action:action}).then(function(r){if(!r.ok){x.disabled=false;alert((r.j&&r.j.error)||'Could not update.');return}load()})});a.appendChild(x)}
- if(b.Status==='Requested'){act('Confirm','g','confirm','Confirm this booking and email the customer?');act('Decline','r','decline','Decline this booking? The time opens up and the customer is emailed.')}
- else if(b.Status==='Confirmed'){act('Complete service','g','complete','Mark this service completed and email the customer a thank-you?');act('Cancel','r','decline','Cancel this booking? The customer is emailed.')}
- if(a.children.length)c.appendChild(a);
+ var note=el('div','msg');note.style.flexBasis='100%';note.style.margin='0';
+ function act(label,cls,action,twoTap,doneLabel){var x=el('button','btn '+cls,label);x.type='button';var armed=false,t=0;x.addEventListener('click',function(){
+   if(twoTap&&!armed){armed=true;x.textContent='Tap again to confirm';clearTimeout(t);t=setTimeout(function(){armed=false;x.textContent=label},4000);return}
+   clearTimeout(t);x.disabled=true;x.textContent='Saving...';note.textContent='';
+   api('/api/manage-bookings','POST',{bookingId:b.BookingId,action:action}).then(function(r){
+     if(!r.ok){x.disabled=false;armed=false;x.textContent=label;note.textContent=(r.j&&r.j.error)||'Could not update. Please try again.';return}
+     x.textContent=doneLabel||'Done';x.className='btn o';
+     Array.prototype.forEach.call(a.querySelectorAll('button'),function(o){if(o!==x)o.style.display='none'});
+     setTimeout(load,1200)}).catch(function(){x.disabled=false;armed=false;x.textContent=label;note.textContent='Could not reach the server. Please try again.'})});a.appendChild(x)}
+ if(b.Status==='Requested'){act('Confirm','g','confirm',false,'Confirmed \u2713');act('Decline','r','decline',true,'Declined')}
+ else if(b.Status==='Confirmed'){act('Complete service','g','complete',false,'Completed \u2713');act('Cancel','r','decline',true,'Cancelled')}
+ else if(b.Status==='Completed'){var dn=el('button','btn o','Completed \u2713');dn.type='button';dn.disabled=true;dn.style.opacity='1';dn.style.color='#1a7f37';a.appendChild(dn)}
+ a.appendChild(note);
+ c.appendChild(a);
  return c}
 function fill(id,list,empty){var d=$(id);d.textContent='';if(!list.length)d.appendChild(el('div','none',empty));list.forEach(function(b){d.appendChild(card(b))})}
 function load(){
