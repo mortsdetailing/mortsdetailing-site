@@ -81,3 +81,23 @@
 .bookbtn[hidden]{display:none}
 .qa summary{text-transform:none;letter-spacing:0;font-size:18px;font-family:inherit}
 .dd[data-base="/about"] .ddmenu{min-width:270px}
+
+/* Phone menu button (added by menu.js) */
+.mnav{display:none}
+@media(max-width:760px){
+ .mnav{display:inline-flex;flex-direction:column;justify-content:center;gap:5px;width:46px;height:42px;padding:0 11px;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:8px;cursor:pointer}
+ .mnav span{display:block;height:2px;background:#fff;border-radius:2px;transition:transform .2s ease,opacity .2s ease}
+ .mnav.on span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+ .mnav.on span:nth-child(2){opacity:0}
+ .mnav.on span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+ header .wrap{flex-wrap:wrap;min-height:64px}
+ header nav.hasm{display:none;flex-direction:column;flex-wrap:nowrap;gap:0;width:100%;padding-bottom:10px;max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow-y:auto}
+ header nav.hasm.show{display:flex}
+ header nav.hasm>a{display:block;padding:14px 4px;border-top:1px solid rgba(255,255,255,.12);font-size:16px}
+ header nav.hasm>a.navcta{margin-top:8px;text-align:center;border:0;border-radius:8px}
+ header nav.hasm .dd{display:block;width:100%;border-top:1px solid rgba(255,255,255,.12)}
+ header nav.hasm .ddbtn{width:100%;justify-content:space-between;padding:14px 4px;font-size:16px}
+ header nav.hasm .ddmenu{display:none;position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;border:0;background:rgba(255,255,255,.05);min-width:0;width:100%;margin:0 0 8px;padding:4px}
+ header nav.hasm .dd.open .ddmenu{display:block}
+ header nav.hasm .dd:hover:not(.open) .ddmenu{display:none}
+}
