@@ -67,7 +67,7 @@ function card(b){
    if(twoTap&&!armed){armed=true;x.textContent='Tap again to confirm';clearTimeout(t);t=setTimeout(function(){armed=false;x.textContent=label},4000);return}
    clearTimeout(t);x.disabled=true;x.textContent='Saving...';note.textContent='';
    api('/api/manage-bookings','POST',{bookingId:b.BookingId,action:action}).then(function(r){
-     if(!r.ok){x.disabled=false;armed=false;x.textContent=label;note.textContent=(r.j&&r.j.error)||'Could not update. Please try again.';return}
+     if(!r.ok||!r.j||r.j.ok!==true){x.disabled=false;armed=false;x.textContent=label;note.textContent=(r.j&&r.j.error)||'The booking was not changed. Please try again.';return}
      x.textContent=doneLabel||'Done';x.className='btn o';
      Array.prototype.forEach.call(a.querySelectorAll('button'),function(o){if(o!==x)o.style.display='none'});
      setTimeout(load,1200)}).catch(function(){x.disabled=false;armed=false;x.textContent=label;note.textContent='Could not reach the server. Please try again.'})});a.appendChild(x)}

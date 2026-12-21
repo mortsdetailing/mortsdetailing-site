@@ -49,7 +49,9 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         except Exception:
             logging.exception("admin action failed")
             return _resp(500, {"error": "Could not update that booking."})
-        return _resp(200, {"ok": r["result"] in (1, 2), "result": r["result"], "emailed": bool(r["email"])})
+        if r["result"] not in (1, 2):
+            return _resp(409, {"ok": False, "error": "The booking was not changed (it may already be cancelled or completed)."})
+        return _resp(200, {"ok": True, "result": r["result"], "emailed": bool(r["email"])})
 
     try:
         conn = db.connect()
