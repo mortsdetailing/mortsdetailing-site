@@ -107,3 +107,33 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
 window.addEventListener('focus',check);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+/* Installable app: registers the service worker and, on the home page, offers "Add to Home Screen". */
+(function(){
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}
+var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+if(standalone)return;
+var KEY='morts_install_hide';
+function hidden(){try{var t=+localStorage.getItem(KEY)||0;return Date.now()-t<30*864e5}catch(e){return false}}
+function hide(bar){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}bar.remove()}
+var p=location.pathname.replace(/\/index\.html$/,'/');
+if(p!=='/')return;
+var deferred=null;
+var ua=navigator.userAgent||'';
+var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+function bar(text,btnLabel,onBtn){
+  if(hidden()||document.getElementById('mInstall'))return;
+  var b=document.createElement('div');b.id='mInstall';b.setAttribute('role','region');b.setAttribute('aria-label','Install the app');
+  b.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:9000;background:#0b1f4f;color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 28px rgba(0,0,0,.4);font:600 15px/1.35 Barlow,system-ui,sans-serif;max-width:520px;margin:0 auto';
+  var i=document.createElement('img');i.src='/icon-192.png';i.alt='';i.width=40;i.height=40;i.style.cssText='border-radius:9px;flex:none';
+  var t=document.createElement('div');t.style.flex='1';t.textContent=text;
+  b.appendChild(i);b.appendChild(t);
+  if(btnLabel){var g=document.createElement('button');g.type='button';g.textContent=btnLabel;g.style.cssText='flex:none;background:#4169e1;color:#fff;border:0;border-radius:8px;padding:10px 14px;font:700 14px system-ui,sans-serif;cursor:pointer';g.addEventListener('click',function(){onBtn(b)});b.appendChild(g)}
+  var x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Dismiss');x.textContent='\u00d7';x.style.cssText='flex:none;background:none;border:0;color:#fff;font-size:26px;line-height:1;padding:0 4px;cursor:pointer';x.addEventListener('click',function(){hide(b)});b.appendChild(x);
+  document.body.appendChild(b)}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;
+  setTimeout(function(){bar('Add MortsDetailing to your home screen for quick booking.','Install',function(b){deferred.prompt();deferred.userChoice.then(function(){deferred=null;b.remove()}).catch(function(){})})},4000)});
+window.addEventListener('appinstalled',function(){var b=document.getElementById('mInstall');if(b)b.remove()});
+if(safari){setTimeout(function(){bar('Add this site to your home screen: tap the Share button, then \u201cAdd to Home Screen\u201d.')},5000)}
+})();

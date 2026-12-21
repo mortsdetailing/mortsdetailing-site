@@ -1,0 +1,21 @@
+{
+  "name": "MortsDetailing",
+  "short_name": "MortsDetailing",
+  "description": "Book auto detailing in Provo, Utah. Manage your vehicles and appointments.",
+  "id": "/",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07163a",
+  "theme_color": "#07163a",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Book now", "url": "/book", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
+    {"name": "My vehicles", "url": "/vehicles", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
