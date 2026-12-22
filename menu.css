@@ -101,3 +101,8 @@
  header nav.hasm .dd.open .ddmenu{display:block}
  header nav.hasm .dd:hover:not(.open) .ddmenu{display:none}
 }
+
+/* Photo strip on service pages */
+.pstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 26px}
+.pstrip img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;box-shadow:0 6px 18px rgba(11,31,79,.18);background:#dfe6f7}
+@media(max-width:760px){.pstrip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:20px}.pstrip img:first-child{grid-column:1/-1}.pstrip img{border-radius:10px}}
