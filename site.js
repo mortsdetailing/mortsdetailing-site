@@ -160,9 +160,8 @@ function show(msg){
   var w=document.createElement('div');w.style.cssText='max-width:520px';
   var i=document.createElement('img');i.src='/logo.png';i.alt='MortsDetailing';i.style.cssText='width:min(300px,70%);height:auto;margin-bottom:18px';
   var h=document.createElement('h1');h.textContent="We'll be right back";h.style.cssText='font:800 clamp(30px,8vw,44px)/1.1 Barlow Condensed,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0 0 12px';
-  var p=document.createElement('p');p.textContent=msg||'We are making improvements and will be back soon.';p.style.cssText='font-size:18px;line-height:1.5;color:#dbe4fb;margin:0 0 22px';
-  var a=document.createElement('a');a.href='tel:+13852230877';a.textContent='Call (385) 223-0877';a.style.cssText='display:inline-block;background:#4169e1;color:#fff;text-decoration:none;font:700 18px system-ui,sans-serif;padding:14px 28px;border-radius:8px';
-  w.appendChild(i);w.appendChild(h);w.appendChild(p);w.appendChild(a);d.appendChild(w);document.body.appendChild(d);
+  var p=document.createElement('p');p.textContent=msg||'We are making improvements and will be back soon.';p.style.cssText='font-size:18px;line-height:1.5;color:#dbe4fb;margin:0';
+  w.appendChild(i);w.appendChild(h);w.appendChild(p);d.appendChild(w);document.body.appendChild(d);
   document.documentElement.style.overflow='hidden'}
 function apply(j){if(j&&j.maintenance)show(j.message);else{var d=document.getElementById('mMaint');if(d){d.remove();document.documentElement.style.overflow=''}}}
 function run(){

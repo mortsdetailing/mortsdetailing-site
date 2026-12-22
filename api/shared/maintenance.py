@@ -8,7 +8,7 @@ import azure.functions as func
 from shared import db
 
 _cache = {"at": 0.0, "on": False, "msg": ""}
-DEFAULT_MESSAGE = "We are making improvements and will be back soon. To reach us, call (385) 223-0877."
+DEFAULT_MESSAGE = "We are making improvements and will be back soon."
 
 
 def state(force=False):

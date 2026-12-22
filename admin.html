@@ -96,7 +96,7 @@ function showMaint(on,msg){mOn=on;mArmed=false;var b=$('stog'),t=$('sst');
 $('stog').addEventListener('click',function(){var b=$('stog');
  if(!mOn&&!mArmed){mArmed=true;b.textContent='Tap again to close the site';clearTimeout(mT);mT=setTimeout(function(){mArmed=false;if(!mOn)b.textContent='Close the site for maintenance'},4000);return}
  clearTimeout(mT);b.disabled=true;b.textContent='Saving...';$('sstat').textContent='';
- var msg=$('smsg').value.trim()||'We are making improvements and will be back soon. To reach us, call (385) 223-0877.';
+ var msg=$('smsg').value.trim()||'We are making improvements and will be back soon.';
  api('/api/manage-bookings','POST',{action:'maintenance',on:!mOn,message:msg}).then(function(r){
   if(!r.ok||!r.j||r.j.ok!==true){$('sstat').textContent=(r.j&&r.j.error)||'Could not change the site status.';showMaint(mOn);return}
   try{sessionStorage.removeItem('morts_maint')}catch(e){}
