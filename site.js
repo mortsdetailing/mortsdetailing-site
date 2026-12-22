@@ -114,8 +114,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
 if(standalone)return;
 var KEY='morts_install_hide';
-function hidden(){try{var t=+localStorage.getItem(KEY)||0;return Date.now()-t<30*864e5}catch(e){return false}}
-function hide(bar){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}bar.remove()}
+/* Phones and tablets only. Dismissing hides it for this visit; it comes back on the next visit until the app is installed. */
+var ua0=navigator.userAgent||'';
+var mobile=/Android|iPhone|iPad|iPod/i.test(ua0)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!mobile)return;
+function hidden(){try{return sessionStorage.getItem(KEY)==='1'}catch(e){return false}}
+function hide(bar){try{sessionStorage.setItem(KEY,'1')}catch(e){}bar.remove()}
 var p=location.pathname.replace(/\/index\.html$/,'/');
 if(p!=='/')return;
 var deferred=null;
