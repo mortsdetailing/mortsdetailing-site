@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 
 import azure.functions as func
 
-from shared import auth, db, mail, ownerlinks, schedule
+from shared import auth, db, mail, ownerlinks, schedule, maintenance
 
 
 def _resp(status, body):
@@ -26,6 +26,9 @@ def _size_from_notes(notes):
 
 
 def main(req: func.HttpRequest) -> func.HttpResponse:
+    _m = maintenance.blocked()
+    if _m:
+        return _m
     token = auth.cookie_value(req)
     if not token:
         return _resp(401, {"error": "Please sign in."})

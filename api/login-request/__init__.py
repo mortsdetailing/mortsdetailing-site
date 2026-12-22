@@ -6,7 +6,7 @@ import re
 
 import azure.functions as func
 
-from shared import auth, db, mail
+from shared import auth, db, mail, maintenance
 
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
 SAME = {"ok": True, "message": "A sign-in code is on its way."}
@@ -17,6 +17,9 @@ def _resp(status, body):
 
 
 def main(req: func.HttpRequest) -> func.HttpResponse:
+    _m = maintenance.blocked()
+    if _m:
+        return _m
     try:
         email = str(req.get_json().get("email", "")).strip().lower()[:254]
     except Exception:

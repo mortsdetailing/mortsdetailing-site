@@ -7,7 +7,7 @@ from datetime import datetime
 
 import azure.functions as func
 
-from shared import auth, db, mail, password
+from shared import auth, db, mail, password, maintenance
 
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
 BAD = {"error": "Incorrect email or password. New here, or forgot your password? Use the link below."}
@@ -18,6 +18,9 @@ def _resp(status, body):
 
 
 def main(req: func.HttpRequest) -> func.HttpResponse:
+    _m = maintenance.blocked()
+    if _m:
+        return _m
     try:
         d = req.get_json()
         email = str(d.get("email", "")).strip().lower()[:254]

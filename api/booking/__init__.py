@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 import azure.functions as func
 import pymssql
 
-from shared import auth, mail, ownerlinks, schedule, sms
+from shared import auth, mail, ownerlinks, schedule, sms, maintenance
 from shared.vin import decode_vin
 
 PACKAGES = {
@@ -63,6 +63,9 @@ def _account(token):
 
 
 def main(req: func.HttpRequest) -> func.HttpResponse:
+    _m = maintenance.blocked()
+    if _m:
+        return _m
     try:
         data = req.get_json()
     except ValueError:

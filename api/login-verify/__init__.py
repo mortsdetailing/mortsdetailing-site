@@ -5,7 +5,7 @@ import re
 
 import azure.functions as func
 
-from shared import auth, db
+from shared import auth, db, maintenance
 
 CODE_RE = re.compile(r"^\d{6}$")
 
@@ -15,6 +15,9 @@ def _resp(status, body, headers=None):
 
 
 def main(req: func.HttpRequest) -> func.HttpResponse:
+    _m = maintenance.blocked()
+    if _m:
+        return _m
     try:
         d = req.get_json()
         email = str(d.get("email", "")).strip().lower()[:254]

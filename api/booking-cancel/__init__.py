@@ -6,7 +6,7 @@ import os
 
 import azure.functions as func
 
-from shared import auth, db, mail, schedule
+from shared import auth, db, mail, schedule, maintenance
 
 
 def _resp(status, body):
@@ -14,6 +14,9 @@ def _resp(status, body):
 
 
 def main(req: func.HttpRequest) -> func.HttpResponse:
+    _m = maintenance.blocked()
+    if _m:
+        return _m
     token = auth.cookie_value(req)
     if not token:
         return _resp(401, {"error": "Please sign in."})

@@ -5,7 +5,7 @@ from datetime import datetime
 
 import azure.functions as func
 
-from shared import db, schedule, weather
+from shared import db, schedule, weather, maintenance
 
 
 def _resp(status, body):
@@ -13,6 +13,9 @@ def _resp(status, body):
 
 
 def main(req: func.HttpRequest) -> func.HttpResponse:
+    _m = maintenance.blocked()
+    if _m:
+        return _m
     package = (req.params.get("package") or "").strip()
     if package not in schedule.DURATION:
         return _resp(400, {"error": "Choose a package first."})

@@ -141,3 +141,33 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();def
 window.addEventListener('appinstalled',function(){var b=document.getElementById('mInstall');if(b)b.remove()});
 if(safari){setTimeout(function(){bar('Add this site to your home screen: tap the Share button, then \u201cAdd to Home Screen\u201d.')},5000)}
 })();
+
+
+/* Site closed notice (maintenance mode), controlled from the Admin page. */
+(function(){
+if(/^\/admin/.test(location.pathname))return;
+var KEY='morts_maint';
+function adminIn(){try{return !!localStorage.getItem('morts_admin')}catch(e){return false}}
+function show(msg){
+  if(document.getElementById('mMaint'))return;
+  var d=document.createElement('div');d.id='mMaint';
+  if(adminIn()){
+    d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:100000;background:#b42318;color:#fff;text-align:center;padding:8px 12px;font:700 14px system-ui,sans-serif';
+    d.innerHTML='Maintenance mode is ON. Visitors see a closed notice. <a href="/admin" style="color:#fff;text-decoration:underline">Turn it off in Admin</a>';
+    document.body.appendChild(d);return}
+  d.setAttribute('role','alert');
+  d.style.cssText='position:fixed;inset:0;z-index:100000;background:radial-gradient(ellipse at 70% 20%,#1c3a9a 0%,#0b1f4f 45%,#07163a 100%);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:auto;font-family:Barlow,system-ui,sans-serif';
+  var w=document.createElement('div');w.style.cssText='max-width:520px';
+  var i=document.createElement('img');i.src='/logo.png';i.alt='MortsDetailing';i.style.cssText='width:min(300px,70%);height:auto;margin-bottom:18px';
+  var h=document.createElement('h1');h.textContent="We'll be right back";h.style.cssText='font:800 clamp(30px,8vw,44px)/1.1 Barlow Condensed,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0 0 12px';
+  var p=document.createElement('p');p.textContent=msg||'We are making improvements and will be back soon.';p.style.cssText='font-size:18px;line-height:1.5;color:#dbe4fb;margin:0 0 22px';
+  var a=document.createElement('a');a.href='tel:+13852230877';a.textContent='Call (385) 223-0877';a.style.cssText='display:inline-block;background:#4169e1;color:#fff;text-decoration:none;font:700 18px system-ui,sans-serif;padding:14px 28px;border-radius:8px';
+  w.appendChild(i);w.appendChild(h);w.appendChild(p);w.appendChild(a);d.appendChild(w);document.body.appendChild(d);
+  document.documentElement.style.overflow='hidden'}
+function apply(j){if(j&&j.maintenance)show(j.message);else{var d=document.getElementById('mMaint');if(d){d.remove();document.documentElement.style.overflow=''}}}
+function run(){
+  try{var c=JSON.parse(sessionStorage.getItem(KEY)||'null');if(c&&Date.now()-c.t<20000){apply(c.j);return}}catch(e){}
+  fetch('/api/site-status',{headers:{'X-Quiet':'1'},cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j)return;try{sessionStorage.setItem(KEY,JSON.stringify({t:Date.now(),j:j}))}catch(e){}apply(j)}).catch(function(){})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+})();

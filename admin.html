@@ -40,6 +40,7 @@ details summary{cursor:pointer;font-weight:700;color:#0b1f4f;margin:22px 0 10px}
  <div class="msg" id="lm" role="status"></div>
 </div>
 <div id="app" class="hide">
+ <div class="box" id="sitebox"><b id="sst">Site status</b><p class="none" id="shelp" style="margin:6px 0 10px"></p><label for="smsg" style="font-weight:600">Message visitors will see</label><input id="smsg" type="text" maxlength="400"><button class="btn g" id="stog" type="button">Close the site for maintenance</button><div class="msg" id="sstat"></div></div>
  <h2 id="hp">Needs your answer</h2><div id="pend"></div>
  <h2>Coming up</h2><div id="up"></div>
  <details><summary>Recent (completed, cancelled, past)</summary><div id="past"></div></details>
@@ -85,11 +86,26 @@ function card(b){
  c.appendChild(a);
  return c}
 function fill(id,list,empty){var d=$(id);d.textContent='';if(!list.length)d.appendChild(el('div','none',empty));list.forEach(function(b){d.appendChild(card(b))})}
+
+var mOn=false,mArmed=false,mT=0;
+function showMaint(on,msg){mOn=on;mArmed=false;var b=$('stog'),t=$('sst');
+ t.textContent=on?'Site status: CLOSED for maintenance':'Site status: OPEN';t.style.color=on?'#b42318':'#1a7f37';
+ $('shelp').textContent=on?'Visitors see a "We will be right back" notice. Booking and sign-in are paused. This page still works.':'Use this to take the site offline for a while. This page keeps working.';
+ b.className='btn '+(on?'g':'r');b.textContent=on?'Reopen the site':'Close the site for maintenance';b.disabled=false;
+ if(msg&&(on||!$('smsg').value))$('smsg').value=msg;$('smsg').placeholder='We are making improvements and will be back soon.'}
+$('stog').addEventListener('click',function(){var b=$('stog');
+ if(!mOn&&!mArmed){mArmed=true;b.textContent='Tap again to close the site';clearTimeout(mT);mT=setTimeout(function(){mArmed=false;if(!mOn)b.textContent='Close the site for maintenance'},4000);return}
+ clearTimeout(mT);b.disabled=true;b.textContent='Saving...';$('sstat').textContent='';
+ var msg=$('smsg').value.trim()||'We are making improvements and will be back soon. To reach us, call (385) 223-0877.';
+ api('/api/manage-bookings','POST',{action:'maintenance',on:!mOn,message:msg}).then(function(r){
+  if(!r.ok||!r.j||r.j.ok!==true){$('sstat').textContent=(r.j&&r.j.error)||'Could not change the site status.';showMaint(mOn);return}
+  try{sessionStorage.removeItem('morts_maint')}catch(e){}
+  showMaint(!!r.j.maintenance,r.j.message)}).catch(function(){$('sstat').textContent='Could not reach the server. Please try again.';showMaint(mOn)})});
 function load(){
  api('/api/manage-bookings').then(function(r){
   if(r.status===401){setTok('');show(false);return}
   if(!r.ok){alert((r.j&&r.j.error)||'Could not load.');return}
-  show(true);var now=new Date(r.j.now),all=r.j.bookings;
+  show(true);showMaint(!!r.j.maintenance,r.j.message);var now=new Date(r.j.now),all=r.j.bookings;
   var pend=all.filter(function(b){return b.Status==='Requested'});
   var up=all.filter(function(b){return b.Status==='Confirmed'&&new Date(b.StartISO)>=new Date(now.getTime()-3*3600e3)});
   var past=all.filter(function(b){return pend.indexOf(b)<0&&up.indexOf(b)<0}).reverse();

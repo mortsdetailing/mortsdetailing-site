@@ -6,7 +6,7 @@ from datetime import timedelta
 
 import azure.functions as func
 
-from shared import admin, auth, bookingstatus, db, schedule
+from shared import admin, auth, bookingstatus, db, maintenance, schedule
 
 
 def _resp(status, body):
@@ -42,6 +42,14 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             except Exception:
                 logging.exception("admin logout failed")
             return _resp(200, {"ok": True})
+        if action == "maintenance":
+            try:
+                maintenance.set_state(bool(d.get("on")), str(d.get("message") or "").strip())
+            except Exception:
+                logging.exception("maintenance set failed")
+                return _resp(500, {"error": "Could not change the site status."})
+            on, msg = maintenance.state(force=True)
+            return _resp(200, {"ok": True, "maintenance": on, "message": msg})
         if action not in bookingstatus.STATUS:
             return _resp(400, {"error": "Unknown action."})
         try:
@@ -74,4 +82,5 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         r["When"] = f"{r['StartAt']:%a %b %d}, {schedule.label(r['StartAt'])}" if r.get("StartAt") else ""
         r["StartISO"] = r["StartAt"].isoformat() if r.get("StartAt") else ""
         out.append(r)
-    return _resp(200, {"admin": who, "now": schedule.now_local().isoformat(), "bookings": out})
+    m_on, m_msg = maintenance.state(force=True)
+    return _resp(200, {"admin": who, "now": schedule.now_local().isoformat(), "bookings": out, "maintenance": m_on, "message": m_msg})
