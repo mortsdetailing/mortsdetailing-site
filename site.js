@@ -145,7 +145,7 @@ if(safari){setTimeout(function(){bar('Add this site to your home screen: tap the
 
 /* Site closed notice (maintenance mode), controlled from the Admin page. */
 (function(){
-if(/^\/admin/.test(location.pathname))return;
+if(/^\/(admin|account)/.test(location.pathname))return;
 var KEY='morts_maint';
 function adminIn(){try{return !!localStorage.getItem('morts_admin')}catch(e){return false}}
 function show(msg){

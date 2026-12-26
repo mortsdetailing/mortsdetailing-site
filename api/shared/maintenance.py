@@ -41,10 +41,25 @@ def set_state(on, message):
     _cache.update(at=0.0)
 
 
-def blocked():
-    """Returns a 503 response while the site is closed, otherwise None. Call at the top of public functions."""
+def _admin_request(req):
+    """True when the request names an admin email (so the owner can still sign in while the site is closed)."""
+    if req is None:
+        return False
+    try:
+        from shared import admin
+        email = str((req.get_json() or {}).get("email", "")).strip().lower()
+        return bool(email) and email in admin.admin_emails()
+    except Exception:
+        return False
+
+
+def blocked(req=None, allow_admin=False):
+    """Returns a 503 response while the site is closed, otherwise None. Call at the top of public functions.
+    With allow_admin=True, a request for an admin email is let through (sign-in only)."""
     on, msg = state()
     if not on:
+        return None
+    if allow_admin and _admin_request(req):
         return None
     return func.HttpResponse(json.dumps({"error": "The site is temporarily closed for maintenance. " + msg, "maintenance": True}),
                              status_code=503, mimetype="application/json")

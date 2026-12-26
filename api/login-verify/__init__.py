@@ -15,7 +15,7 @@ def _resp(status, body, headers=None):
 
 
 def main(req: func.HttpRequest) -> func.HttpResponse:
-    _m = maintenance.blocked()
+    _m = maintenance.blocked(req, allow_admin=True)
     if _m:
         return _m
     try:
