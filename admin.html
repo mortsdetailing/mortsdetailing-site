@@ -27,6 +27,12 @@ label{display:block;font-weight:700;margin:0 0 6px}input[type=email],input[type=
 .when{font-weight:700;font-size:17px}.pk{margin:2px 0 6px;color:#0b1f4f;font-weight:700}.meta{font-size:14px;color:#44506f;line-height:1.55}
 .meta a{color:#2850c8}.acts{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eceff6;color:#44506f;margin-left:6px;vertical-align:middle}
 .msg{margin:10px 0;font-size:15px;color:#b42318}.none{color:#6b7694;font-size:15px}.hide{display:none}
+.hexrow{display:flex;gap:8px;justify-content:flex-start;margin:8px 0 6px}
+.hx{position:relative;flex:1;max-width:56px;aspect-ratio:.9;background:#b9c4e4;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hx input{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);margin:0;padding:0;border:0;border-radius:0;text-align:center;font:inherit;font-size:24px;font-weight:700;color:#0b1f4f;background:#fff;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);outline:none}
+.hx:focus-within{background:#2850c8}.hx.bad{background:#b42318}.hx.bad input{background:#fde4e2;color:#b42318}
+.linkbtn{background:none;border:0;color:#2850c8;font-weight:700;font-size:15px;padding:8px 0;cursor:pointer;text-decoration:underline}
+.msg.bad{background:#fde4e2;color:#b42318;font-weight:700;border:1px solid #f4b4af;border-radius:8px;padding:10px 12px}
 details summary{cursor:pointer;font-weight:700;color:#0b1f4f;margin:22px 0 10px}
 </style>
 <script src="/site.js"></script>
@@ -36,7 +42,7 @@ details summary{cursor:pointer;font-weight:700;color:#0b1f4f;margin:22px 0 10px}
 <main>
 <div id="login" class="box">
  <div id="s1"><label for="em">Your admin email</label><input id="em" type="email" autocomplete="email" inputmode="email"><button class="btn" id="send" type="button">Email me a code</button></div>
- <div id="s2" class="hide"><label for="cd">6-digit code from your email</label><input id="cd" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button class="btn" id="go" type="button">Sign in</button></div>
+ <div id="s2" class="hide"><label id="hx2l">6-digit code from your email</label><div class="hexrow" id="hx2" role="group" aria-labelledby="hx2l"></div><input type="hidden" id="cd"><button class="linkbtn" type="button" id="back">Start over</button></div>
  <div class="msg" id="lm" role="status"></div>
 </div>
 <div id="app" class="hide">
@@ -114,11 +120,31 @@ function load(){
 $('send').addEventListener('click',function(){
  var e=$('em').value.trim().toLowerCase();if(!e)return;$('lm').textContent='';
  api('/api/manage-login','POST',{email:e}).then(function(r){if(!r.ok){$('lm').textContent=(r.j&&r.j.error)||'Try again.';return}
-  $('s1').classList.add('hide');$('s2').classList.remove('hide');$('lm').style.color='#44506f';$('lm').textContent='If that email is allowed, a code is on its way. It expires in 10 minutes.';$('cd').focus()})});
-$('go').addEventListener('click',function(){
- api('/api/manage-login','POST',{email:$('em').value.trim().toLowerCase(),code:$('cd').value.trim()}).then(function(r){
-  if(!r.ok){$('lm').style.color='#b42318';$('lm').textContent=(r.j&&r.j.error)||'That did not work.';return}
-  setTok(r.j.token);load()})});
+  $('s1').classList.add('hide');$('s2').classList.remove('hide');$('lm').className='msg';$('lm').style.color='#44506f';$('lm').textContent='If that email is allowed, a code is on its way. It expires in 10 minutes.';hx2.clear()})});
+function hexCode(id,hidden,onDone){
+ var box=$(id),cells=[];
+ for(var i=0;i<6;i++){(function(i){
+  var w=document.createElement('span');w.className='hx';
+  var c=document.createElement('input');c.type='text';c.inputMode='numeric';c.maxLength=1;c.setAttribute('aria-label','Digit '+(i+1)+' of 6');
+  c.autocomplete=i===0?'one-time-code':'off';
+  c.addEventListener('input',function(){var d=c.value.replace(/\D/g,'');if(d.length>1){fill(d,i);return}c.value=d;sync();if(d&&i<5)cells[i+1].focus()});
+  c.addEventListener('keydown',function(e){
+   if(e.key==='Backspace'&&!c.value&&i>0){cells[i-1].value='';cells[i-1].focus();sync();e.preventDefault()}
+   else if(e.key==='ArrowLeft'&&i>0){cells[i-1].focus();e.preventDefault()}
+   else if(e.key==='ArrowRight'&&i<5){cells[i+1].focus();e.preventDefault()}});
+  c.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData).getData('text');var d=String(t).replace(/\D/g,'');if(d){e.preventDefault();fill(d,i)}});
+  c.addEventListener('focus',function(){c.select()});
+  w.appendChild(c);box.appendChild(w);cells.push(c)})(i)}
+ function fill(d,from){for(var k=0;k<d.length&&from+k<6;k++)cells[from+k].value=d.charAt(k);sync();cells[Math.min(5,from+d.length)].focus()}
+ function sync(){var v=cells.map(function(c){return c.value}).join('');$(hidden).value=v;if(v.length===6&&onDone)onDone(v)}
+ return{clear:function(){cells.forEach(function(c){c.value=''});$(hidden).value='';box.querySelectorAll('.hx').forEach(function(h){h.classList.remove('bad')});cells[0].focus()},
+  bad:function(){box.querySelectorAll('.hx').forEach(function(h){h.classList.add('bad')})}}}
+var verifying=false,hx2=hexCode('hx2','cd',function(code){
+ if(verifying)return;verifying=true;$('lm').className='msg';$('lm').style.color='#44506f';$('lm').textContent='Signing you in...';
+ api('/api/manage-login','POST',{email:$('em').value.trim().toLowerCase(),code:code}).then(function(r){verifying=false;
+  if(!r.ok){$('lm').className='msg bad';$('lm').style.color='';$('lm').textContent='That code is not valid or has expired. Codes work for 10 minutes. Check it and try again, or tap Start over to get a new code.';hx2.bad();setTimeout(function(){hx2.clear()},700);return}
+  $('lm').className='msg';$('lm').textContent='';setTok(r.j.token);load()}).catch(function(){verifying=false;$('lm').className='msg bad';$('lm').textContent='Could not sign in. Please try again.';hx2.clear()})});
+$('back').addEventListener('click',function(){$('s2').classList.add('hide');$('s1').classList.remove('hide');$('lm').className='msg';$('lm').textContent='';hx2.clear()});
 $('rf').addEventListener('click',load);
 $('lo').addEventListener('click',function(){api('/api/manage-bookings','POST',{action:'logout'}).then(function(){var c=ctok();setTok('');try{localStorage.removeItem('morts_session')}catch(e){}
   if(c)fetch('/api/logout',{method:'POST',headers:{'X-Session':c,'Content-Type':'application/json'},body:'{}'}).catch(function(){});show(false);setTimeout(function(){location.reload()},200)})});
