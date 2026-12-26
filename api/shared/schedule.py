@@ -83,6 +83,11 @@ def now_local():
     return datetime.now(TZ).replace(tzinfo=None)
 
 
+def is_interior(package):
+    """True for the Interior packages (Interior - Standard / Premium / Executive). Add-ons and Exterior are not interior."""
+    return str(package or "").strip().lower().startswith("interior")
+
+
 def slots(package, day, busy, now=None, too_cold=None, size="Sedan"):
     """Every start time on `day` that fits `package`, as (start, available).
     A time is unavailable if it is too soon, overlaps a booking (plus buffer), or the forecast is too cold.
@@ -90,6 +95,9 @@ def slots(package, day, busy, now=None, too_cold=None, size="Sedan"):
     if too_cold is None:
         from shared import weather
         too_cold = weather.too_cold
+    if is_interior(package):
+        # Interior details are done in a heated garage, so the cold forecast never blocks them.
+        too_cold = lambda _s: False
     now = now or now_local()
     if package not in DURATION:
         return []
