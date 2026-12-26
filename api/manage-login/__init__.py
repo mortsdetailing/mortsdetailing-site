@@ -26,7 +26,10 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         return _resp(400, {"error": "Enter your email."})
 
     if not code:
-        if email in admin.admin_emails():
+        allowed = admin.admin_emails()
+        if not allowed:
+            return _resp(500, {"error": "Sign-in is not set up: the ADMIN_EMAILS setting is empty."})
+        if email in allowed:
             new = auth.new_code()
             try:
                 conn = db.connect()
@@ -38,11 +41,17 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                     conn.commit()
                 finally:
                     conn.close()
-                if row and row[0]:
-                    mail.send_email(email, "MortsDetailing admin sign-in code",
-                                    f"Your admin sign-in code is {new}\n\nIt expires in 10 minutes. If you did not ask for it, ignore this email.")
-            except Exception:
-                logging.exception("admin code request failed")
+            except Exception as e:
+                logging.exception("admin code request failed (database)")
+                return _resp(502, {"error": "Could not save the sign-in code (database): " + type(e).__name__ + ": " + str(e)[:160]})
+            if not (row and row[0]):
+                return _resp(429, {"error": "A code was just sent. Wait 30 seconds, then request a new one."})
+            try:
+                mail.send_email(email, "MortsDetailing admin sign-in code",
+                                f"Your admin sign-in code is {new}\n\nIt expires in 10 minutes. If you did not ask for it, ignore this email.")
+            except Exception as e:
+                logging.exception("admin code request failed (email)")
+                return _resp(502, {"error": "Could not send the email: " + type(e).__name__ + ": " + str(e)[:200]})
         return _resp(200, {"ok": True, "message": "If that email is allowed, a code is on its way."})
 
     bad = {"error": "That code didn't work. Request a new one and try again."}
